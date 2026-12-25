@@ -50,6 +50,12 @@ final class Driver {
     }
 
     private func key(_ t: NSEvent.EventType, _ code: UInt16, _ chars: String, _ mods: NSEvent.ModifierFlags) {
+        if mods.contains(.shift), let c = CGEvent(keyboardEventSource: nil, virtualKey: code, keyDown: t == .keyDown) {
+            // With Shift, the letters an event carries are easy to get wrong by hand; let the keyboard layout fill them in.
+            c.flags = mods.contains(.command) ? [.maskCommand, .maskShift] : .maskShift
+            if let e = NSEvent(cgEvent: c) { NSApp.postEvent(e, atStart: false) }
+            return
+        }
         guard let w = window, let e = NSEvent.keyEvent(with: t, location: .zero, modifierFlags: mods, timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, characters: chars, charactersIgnoringModifiers: chars, isARepeat: false, keyCode: code) else { return }
         NSApp.postEvent(e, atStart: false)
     }

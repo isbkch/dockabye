@@ -30,5 +30,7 @@
 - **Sound.** A music box plays *Rock-a-bye Baby*. Every app that is awake adds a voice; each one tucked in takes its voice away and slows the tune. Silence is the reward.
 - **Icon.** One sleepy face in a striped nightcap, quilt to the chin.
 
+- **Reward.** Each night sews one log-cabin square from that night's icon colours, first app tucked in at its middle. It is pinned by the window when the lamp goes out, and the squares grow into one quilt.
+
 ## Not doing
 Streaks, points, reward stickers, autoplaying the next thing, accounts, a story that never ends.

@@ -93,3 +93,19 @@ Whole evening by menus and keyboard only, apps that refuse, save panel, frame ti
 | 36 | An app that keeps refusing left the child stuck, with no way forward on screen | The small print offers "right-click to let it stay up late" | yes |
 | 37 | Keyboard focus ring stayed lit after the lamp went out | Goes out with the lamp | yes |
 | 38 | About icon still a placeholder after every rebuild (system icon cache) | Loaded from the app itself | yes |
+
+## Round 6
+
+Full sweep again: five real apps through evening, lamp, morning; 13 apps in bunks; the letter reopened from Help; 198 very fast actions; 41 unit tests.
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 39 | The kerning fix from round 3 left a double-wide gap in bold headlines ("Night night,  Automator") | Measured the font: the semibold hardly kerns and has no hair space, so only the regular weight gets one | yes |
+
+## Round 7
+
+Full sweep on the final code: letter with a name, click, drag, Tab and Space, undo, redo, staying up late, everybody, lamp, "would sleep the display now",
+quit and relaunch into the morning, waking one, the Wake Everybody button, quilt, settings, 24 apps in bunks, the smallest window, lullaby on and off.
+The hidden state of the five real apps matched the bed at every check. No functional bugs, no visual flaws worth the name, no crash reports.
+One false alarm: ⇧⌘Z seemed dead. The test driver's hand-made event carried the wrong letters; an event built from the keyboard layout, which is what a
+real key press gives, fires Redo in the running app. The item is now spelled the way Apple's own menus spell it, which also accepts sloppier events.

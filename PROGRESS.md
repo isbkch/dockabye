@@ -22,8 +22,12 @@ Read this first after any restart. Newest status at the top of "Status".
 - [x] Preflight
 - [x] Phase 1: 40 ideas, 6 shortlisted, 3 prototyped, **Dockabye** chosen (UNIQUENESS.md)
 - [x] Phase 2: brief + 3 directions (DESIGN_BRIEF.md, design/mockups)
-- [ ] Phase 3: build. Order: cloth/layout/renderer -> model + app control -> story text -> sound -> letter, morning, quilt, settings
-- [ ] Phase 4: 5+ test rounds
+- [x] Phase 3: build
+- [x] Phase 4: 7 test rounds, 39 issues found and fixed (ISSUES.md); round 7 was clean
+- [x] README, NEEDS_HUMAN, screenshots
+- [x] Clean checkout built and launched (see "Final check")
+
+Known issues: none open. What nobody could check is in NEEDS_HUMAN.md.
 
 ## How to continue
 - Project is generated: `xcodegen` from project.yml. Build script: `scripts/build.sh`.

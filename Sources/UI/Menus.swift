@@ -42,7 +42,7 @@ final class Menus: NSObject, NSMenuItemValidation {
             item("Close", #selector(NSWindow.performClose(_:)), "w", mine: false),
         ])
         let edit = menu("Edit", [
-            item("Undo", #selector(undo), "z"), item("Redo", #selector(redo), "z", [.command, .shift]), line(),
+            item("Undo", #selector(undo), "z"), item("Redo", #selector(redo), "Z", [.command, .shift]), line(),
             item("Cut", #selector(NSText.cut(_:)), "x", mine: false), item("Copy", #selector(NSText.copy(_:)), "c", mine: false),
             item("Paste", #selector(NSText.paste(_:)), "v", mine: false), item("Select All", #selector(NSText.selectAll(_:)), "a", mine: false),
         ])

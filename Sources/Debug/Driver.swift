@@ -120,6 +120,7 @@ final class Driver {
             if let m = NSApp.mainMenu { dump(m, 0) }
         case "size": home.mainWindow?.setContentSize(NSSize(width: n(1), height: n(2)))
         case "look": NSApp.appearance = w[1] == "light" ? NSAppearance(named: .aqua) : NSAppearance(named: .darkAqua)
+        case "slow": home.room.renderer?.slowness = Float(n(1))
         case "calm": home.room.forceCalm(w[1] == "on")
         case "wait": await wait(Int(n(1)))
         case "stats0": home.room.renderer?.resetFrameTimes()

@@ -381,7 +381,11 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         let size = view.bounds.size
         guard size.width > 10, size.height > 10 else { return }
         sync(size)
+        #if DEBUG
+        let dt = Float(min(raw, 1 / 20)) * slowness
+        #else
         let dt = Float(min(raw, 1 / 20))
+        #endif
         clock += dt
         advance(dt)
         guard let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer(), let target = smooth(drawable.texture) else { return }
@@ -501,6 +505,9 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         e.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: items.count)
     }
 
+    #if DEBUG
+    var slowness: Float = 1        // the test driver's slow motion
+    #endif
     func resetFrameTimes() { frameTimes.removeAll() }
 }
 

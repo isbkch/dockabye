@@ -1,0 +1,40 @@
+name: Dockabye
+options:
+  bundleIdPrefix: app.dockabye
+  deploymentTarget: { macOS: "26.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_OPTIMIZATION_LEVEL: "-O"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  Dockabye:
+    type: application
+    platform: macOS
+    sources: [Sources, { path: Resources, excludes: ["*.md"] }]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.dockabye.Dockabye
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ENABLE_HARDENED_RUNTIME: YES
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Support/Info.plist
+        MTL_FAST_MATH: YES
+  DockabyeTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests, Sources/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.dockabye.Tests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Dockabye:
+    build: { targets: { Dockabye: all, DockabyeTests: [test] } }
+    test: { targets: [DockabyeTests] }

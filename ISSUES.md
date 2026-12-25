@@ -83,3 +83,13 @@ Waking and lamp-off animations checked frame by frame at a fifth and an eighth o
 Checked and fine in round 4: quit mode with a real app (process gone, back after Undo), CPU open 1.5 to 3.3 % and minimised 1 %, closing windows with ⌘W,
 closing the last window quits, no errors or faults from the app in the system log, the quilt window light and dark, a 1728 pt wide window,
 Release build started from Finder: right icon, real apps in bed, nothing tucked in before the letter is answered. Fixes 32, 33 and 34 seen.
+
+## Round 5
+
+Whole evening by menus and keyboard only, apps that refuse, save panel, frame times while dragging (median 8.3 ms, p95 10.1 ms, worst 17.9 ms).
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 36 | An app that keeps refusing left the child stuck, with no way forward on screen | The small print offers "right-click to let it stay up late" | yes |
+| 37 | Keyboard focus ring stayed lit after the lamp went out | Goes out with the lamp | yes |
+| 38 | About icon still a placeholder after every rebuild (system icon cache) | Loaded from the app itself | yes |

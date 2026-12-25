@@ -227,7 +227,10 @@ final class Home: NSObject, NSWindowDelegate {
         let words = NSAttributedString(string: "Your apps, in bed.\nMade for small hands and tired grown-ups.",
                                        attributes: [.font: NSFont(name: "GillSans", size: 13) ?? .systemFont(ofSize: 12), .foregroundColor: NSColor.labelColor,
                                                     .paragraphStyle: { let p = NSMutableParagraphStyle(); p.alignment = .center; p.lineSpacing = 2; return p }()])
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: words, .applicationIcon: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)])
+        // Straight from the bundle: the system's icon cache can lag behind a fresh copy of the app.
+        let icon = NSImage(named: "AppIcon") ?? NSApp.applicationIconImage ?? NSImage()
+        icon.size = NSSize(width: 128, height: 128)
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: words, .applicationIcon: icon])
     }
 
 

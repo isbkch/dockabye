@@ -52,7 +52,7 @@ enum Rhyme {
 
     static func refused(name: String) -> Page {
         Page(line: "\(name) won’t lie down.", second: "It wants to ask a grown-up something.",
-             smallPrint: "It may be asking about unsaved work. Answer it, then try again.")
+             smallPrint: "It may be asking about unsaved work. Answer it and try again, or right-click to let it stay up late.")
     }
 
     static func staysUp(name: String) -> Page {

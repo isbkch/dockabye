@@ -475,7 +475,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
                 items.append(Item(rect: SIMD4(h.x + no * s * 0.3, h.y - breath * s, 2.6 * s, 2.6 * s),
                                   a: SIMD4(b.color, b.glow), b: SIMD4(b.sway + breath * 2, side, 0, b.alpha), p: SIMD4(open, b.yawn, b.look.x, b.look.y),
                                   k: SIMD4(5, Float(b.slice), wiggle + lean + no, b.cap), m: SIMD4(squeeze.x, squeeze.y, 0, 0)))
-                if b.id == focus { items.append(Item(rect: SIMD4(h.x, h.y, 1.5 * s, 1.5 * s), k: SIMD4(8, 0, 0, 0))) }
+                if b.id == focus, bedroom.phase != .lightsOut { items.append(Item(rect: SIMD4(h.x, h.y, 1.5 * s, 1.5 * s), k: SIMD4(8, 0, 0, 0))) }
             }
             draw(e, items)
             guard r < cloths.count else { continue }

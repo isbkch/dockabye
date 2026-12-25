@@ -73,3 +73,13 @@ Full evening and morning with five real apps, compared with the Mac's own hidden
 | 34 | Two orphan words under the letter's instructions | Shorter instructions | round 4 |
 
 Waking and lamp-off animations checked frame by frame at a fifth and an eighth of the speed: no pops or crossings.
+
+## Round 4
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 35 | About box showed a blank placeholder icon when started outside Finder | It asks for the app's own icon | round 5 |
+
+Checked and fine in round 4: quit mode with a real app (process gone, back after Undo), CPU open 1.5 to 3.3 % and minimised 1 %, closing windows with ⌘W,
+closing the last window quits, no errors or faults from the app in the system log, the quilt window light and dark, a 1728 pt wide window,
+Release build started from Finder: right icon, real apps in bed, nothing tucked in before the letter is answered. Fixes 32, 33 and 34 seen.

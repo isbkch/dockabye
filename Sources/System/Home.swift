@@ -227,7 +227,7 @@ final class Home: NSObject, NSWindowDelegate {
         let words = NSAttributedString(string: "Your apps, in bed.\nMade for small hands and tired grown-ups.",
                                        attributes: [.font: NSFont(name: "GillSans", size: 13) ?? .systemFont(ofSize: 12), .foregroundColor: NSColor.labelColor,
                                                     .paragraphStyle: { let p = NSMutableParagraphStyle(); p.alignment = .center; p.lineSpacing = 2; return p }()])
-        NSApp.orderFrontStandardAboutPanel(options: [.credits: words])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: words, .applicationIcon: NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)])
     }
 
 

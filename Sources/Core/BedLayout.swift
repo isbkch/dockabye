@@ -70,7 +70,7 @@ struct BedLayout: Equatable {
         lamp = CGPoint(x: max((cx - bedW / 2) / 2, lampScale * 0.56), y: floorY - lampScale * 1.62)
 
         let winW = min(w * 0.19, h * 0.25)
-        window = CGRect(x: w - margin - winW, y: h * 0.07, width: winW, height: h * 0.225)
+        window = CGRect(x: w - margin - winW, y: h * 0.052, width: winW, height: h * 0.215)
         let textX = max(margin, min(cx - bedW / 2, lampRoom))
         text = CGRect(x: textX, y: h * 0.075, width: max(200, window.minX - textX - margin), height: h * 0.25)
     }

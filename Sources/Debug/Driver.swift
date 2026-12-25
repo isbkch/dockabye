@@ -103,10 +103,10 @@ final class Driver {
         case "type": for c in rest { key(.keyDown, 0, String(c), []); key(.keyUp, 0, String(c), []); await wait(10) }
         case "scroll":   // x y dy steps: two-finger swipe
             guard let win = window, let v = win.contentView else { return }
-            let screen = win.convertPoint(toScreen: NSPoint(x: n(1), y: v.bounds.height - n(2))); let H = NSScreen.screens[0].frame.height
+            let H = NSScreen.screens[0].frame.height   // the event carries no window, so its screen point is read as a window point
             for i in 0...Int(n(4)) + 1 {
                 guard let c = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: Int32(i == 0 || i > Int(n(4)) ? 0 : n(3)), wheel2: 0, wheel3: 0) else { return }
-                c.location = CGPoint(x: screen.x, y: H - screen.y)
+                c.location = CGPoint(x: n(1), y: H - (v.bounds.height - n(2)))
                 c.setIntegerValueField(.scrollWheelEventIsContinuous, value: 1)
                 c.setIntegerValueField(.scrollWheelEventScrollPhase, value: i == 0 ? 1 : i > Int(n(4)) ? 4 : 2)
                 c.setIntegerValueField(.mouseEventWindowUnderMousePointer, value: Int64(win.windowNumber)); c.setIntegerValueField(.mouseEventWindowUnderMousePointerThatCanHandleThisEvent, value: Int64(win.windowNumber))
@@ -147,6 +147,7 @@ final class Driver {
             for s in b.sleepers { say("  \(s.id) \(s.status)\(s.settling ? " settling" : "")\(s.quit ? " quit" : "") “\(s.line)”") }
         case "ax": for win in NSApp.windows where win.isVisible { tree(win).forEach(say) }
         case "windows": for win in NSApp.windows where win.isVisible { say("window \(win.windowNumber) \(win.title) \(win.frame)") }
+        case "unpick": if let n = home.bedroom.nights.last { home.bedroom.removeNight(n.day) }
         case "wake": home.bedroom.screenWoke()
         case "tip": if let i = home.bedroom.sleepers.first { say(SmallPrint.text(i.facts, now: Date()) ?? "-") }
         default: say("? \(line)")

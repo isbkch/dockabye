@@ -38,7 +38,9 @@ struct WallText: View {
         .multilineTextAlignment(.leading)
         .frame(width: room.width, height: room.height, alignment: .topLeading)
         .id(page.line + (page.second ?? ""))
-        .transition(calm ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
+        // One page leaves before the next arrives, so two lots of words never lie on top of each other.
+        .transition(.asymmetric(insertion: (calm ? AnyTransition.opacity : .opacity.combined(with: .offset(y: 8))).animation((calm ? Animation.easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86)).delay(0.10)),
+                                removal: .opacity.animation(.easeOut(duration: 0.10))))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
         .allowsHitTesting(false)

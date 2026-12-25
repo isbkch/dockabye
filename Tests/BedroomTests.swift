@@ -265,6 +265,21 @@ final class BedroomTests: XCTestCase {
         XCTAssertEqual(try String(contentsOf: url.deletingLastPathComponent().appendingPathComponent(old), encoding: .utf8), "{oops")
     }
 
+    func testLetterOverABedOfSleepers() {
+        hands.apps = [app("a", hidden: true), app("b", hidden: true)]
+        let b = room { $0.seenLetter = false }
+        b.finishLetter()
+        XCTAssertEqual(b.page.line, "Everybody’s asleep.")
+    }
+
+    func testEverybodyStayingUpIsNotAnEmptyBed() {
+        let b = room()
+        for s in b.sleepers { b.setStaysUp(s.id, true) }
+        b.pressLamp()
+        XCTAssertEqual(b.page, Rhyme.allLate)
+        XCTAssertEqual(b.phase, .bedtime)
+    }
+
     func testEmptyMac() {
         hands.apps = []
         let r = room()

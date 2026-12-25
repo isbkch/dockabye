@@ -14,7 +14,7 @@ struct Letter: View {
             Text("These are your apps.\nThey’re not tired.")
                 .font(Type.gill(roomy ? 36 : 28, .semibold)).lineSpacing(-2)
                 .accessibilityAddTraits(.isHeader)
-            Text("Sit somebody small on your lap and tuck them in, one by one. Press a face, pull up the quilt, or bang any key. When they’re all asleep, turn off the lamp.".spaced)
+            Text("Sit somebody small on your lap and tuck them in, one by one. Press a face, pull up the quilt, or bang any key. When they’re all asleep, turn off the\u{00A0}lamp.".spaced)
                 .font(Type.gill(roomy ? 18 : 16)).fixedSize(horizontal: false, vertical: true)
             Stitch().padding(.vertical, 2)
             row("Who’s helping?") {
@@ -33,8 +33,8 @@ struct Letter: View {
             }
             Text(bedroom.prefs.style == .hide
                  ? "It keeps running. Nothing is closed or lost."
-                 : "It can still stop and ask about unsaved work. It’s opened again in the morning.")
-                .font(Type.gill(15)).foregroundStyle(ink.opacity(0.82)).frame(height: 36, alignment: .topLeading).padding(.leading, 172)
+                 : "It can still ask you to save. It’s back in the morning.")
+                .font(Type.gill(15)).foregroundStyle(ink.opacity(0.82)).padding(.leading, 172)
             row("Very small hands?") {
                 Toggle("Fill the screen, and let every key tuck somebody in. Hold Escape to get out.", isOn: $bedroom.prefs.littleHands)
                     .toggleStyle(.checkbox).font(Type.gill(15)).fixedSize(horizontal: false, vertical: true)

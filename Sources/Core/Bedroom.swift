@@ -143,7 +143,7 @@ final class Bedroom {
         } else {
             prefs.lightsOutAt = nil
             phase = .bedtime
-            page = asleep.isEmpty || !awake.isEmpty ? Rhyme.opening(awake: awake.count, asleep: asleep.count) : Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut)
+            page = openingPage
         }
     }
 
@@ -314,7 +314,7 @@ final class Bedroom {
         case .bedtime where everybodyAsleep: lampOff()
         case .bedtime:
             let n = awake.count
-            page = n == 0 ? Rhyme.opening(awake: 0) : Page(line: "Not yet!", second: n == 1 ? "One is still up." : "\(Rhyme.capital(Rhyme.word(n))) are still up.")
+            page = n == 0 ? openingPage : Page(line: "Not yet!", second: n == 1 ? "One is still up." : "\(Rhyme.capital(Rhyme.word(n))) are still up.")
             onMoment?(.notYet)
         case .morning: break
         }
@@ -372,7 +372,7 @@ final class Bedroom {
     func startBedtime() {
         guard phase == .morning else { return }
         phase = .bedtime
-        page = awake.isEmpty && !asleep.isEmpty ? Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut) : Rhyme.opening(awake: awake.count, asleep: asleep.count)
+        page = openingPage
     }
 
     private func sew() {
@@ -431,7 +431,13 @@ final class Bedroom {
 
     func finishLetter() {
         prefs.seenLetter = true
-        page = Rhyme.opening(awake: awake.count, asleep: asleep.count)
+        page = openingPage
+    }
+
+    /// The first page of an evening; some apps, or all of them, may be hidden already.
+    private var openingPage: Page {
+        if !awake.isEmpty || sleepers.isEmpty { return Rhyme.opening(awake: awake.count, asleep: asleep.count) }
+        return asleep.isEmpty ? Rhyme.allLate : Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut)
     }
 
     /// Brings the first-night letter back.

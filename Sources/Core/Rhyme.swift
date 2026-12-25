@@ -64,6 +64,8 @@ enum Rhyme {
         Page(line: "Back to normal bedtime, \(name).", second: "Torch off, please.")
     }
 
+    static let allLate = Page(line: "Everybody’s staying up.", second: "Not much of a bedtime, is it?")
+
     static func allAsleep(lateOnes: Int, sleeps: LightsOut) -> Page {
         let small = switch sleeps {
         case .display: "Click the lamp or press any key. The display goes to sleep."

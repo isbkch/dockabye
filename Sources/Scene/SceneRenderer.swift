@@ -51,6 +51,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
     private var cloths: [(cloth: Cloth, count: Int, vertices: [MTLBuffer], indices: MTLBuffer, indexCount: Int, written: Int, fresh: Bool)] = []
     private var clothKey: [Int] = []
     private var texture: MTLTexture?
+    private var samples: MTLTexture?
     private var room = Room()
     private var clock: Float = 0
     private var last = CACurrentMediaTime()
@@ -75,8 +76,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         self.device = device; self.queue = queue; self.bedroom = bedroom; self.icons = icons
         view.device = device
         view.colorPixelFormat = .bgra8Unorm_srgb
-        view.sampleCount = 4
-        view.clearColor = MTLClearColor(red: 0.02, green: 0.03, blue: 0.06, alpha: 1)
+        view.sampleCount = 1         // smoothing happens in `smooth`, which never leaves the GPU's tile memory
         func pipe(_ v: String, _ f: String) -> MTLRenderPipelineState? {
             let d = MTLRenderPipelineDescriptor()
             d.vertexFunction = lib.makeFunction(name: v)
@@ -384,7 +384,13 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         let dt = Float(min(raw, 1 / 20))
         clock += dt
         advance(dt)
-        guard let pass = view.currentRenderPassDescriptor, let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer() else { return }
+        guard let drawable = view.currentDrawable, let cb = queue.makeCommandBuffer(), let target = smooth(drawable.texture) else { return }
+        let pass = MTLRenderPassDescriptor()
+        let color = pass.colorAttachments[0]!
+        color.texture = target
+        color.resolveTexture = drawable.texture
+        color.loadAction = .dontCare          // the wall covers everything
+        color.storeAction = .multisampleResolve
         gate.wait()
         let gate = gate
         cb.addCompletedHandler { _ in gate.signal() }
@@ -393,6 +399,17 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         cb.commit()
         frame += 1
         onFrame?()
+    }
+
+    private func smooth(_ final: MTLTexture) -> MTLTexture? {
+        if let t = samples, t.width == final.width, t.height == final.height { return t }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: final.pixelFormat, width: final.width, height: final.height, mipmapped: false)
+        d.textureType = .type2DMultisample
+        d.sampleCount = 4
+        d.usage = .renderTarget
+        d.storageMode = device.supportsFamily(.apple1) ? .memoryless : .private
+        samples = device.makeTexture(descriptor: d)
+        return samples
     }
 
     private func encode(_ cb: MTLCommandBuffer, _ pass: MTLRenderPassDescriptor, _ size: CGSize) {

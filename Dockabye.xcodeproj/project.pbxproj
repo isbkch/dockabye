@@ -11,6 +11,7 @@
 		1071B3BE02AAEAA3C66F53F7 /* NightLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */; };
 		281B5B61A8FA9DBA79ED2EB9 /* Bedroom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D40119429E7E03A807442B1 /* Bedroom.swift */; };
 		295D9F506CC54E0AA0661A0D /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 29198BA0E26A65724B4F6AF9 /* Shaders.metal */; };
+		2CD2CE87AA709F20311A906D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 8CB6B37FA00352B46E872827 /* Assets.xcassets */; };
 		2F053240E4C9211D0B82478B /* LineBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AB74CFCB7895F2AAF29F44 /* LineBank.swift */; };
 		3AF1CF32D01018888F9A4579 /* NightLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */; };
 		3C3F36CFC33E1A94282C894A /* Rhyme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA061BA676C2E16D9B93386 /* Rhyme.swift */; };
@@ -64,6 +65,7 @@
 		6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonPhase.swift; sourceTree = "<group>"; };
 		7BA061BA676C2E16D9B93386 /* Rhyme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rhyme.swift; sourceTree = "<group>"; };
 		845063A8BADAFA6FABD36A45 /* Wall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wall.swift; sourceTree = "<group>"; };
+		8CB6B37FA00352B46E872827 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightLog.swift; sourceTree = "<group>"; };
 		8DA567A7F1D3A3B9C8496A05 /* MusicBoxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBoxTests.swift; sourceTree = "<group>"; };
 		94AB74CFCB7895F2AAF29F44 /* LineBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineBank.swift; sourceTree = "<group>"; };
@@ -95,6 +97,7 @@
 		5653B6617661C8A8EE7B26D7 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				8CB6B37FA00352B46E872827 /* Assets.xcassets */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -196,6 +199,7 @@
 			buildConfigurationList = 7CC3D95632702D52EF1F809A /* Build configuration list for PBXNativeTarget "Dockabye" */;
 			buildPhases = (
 				428D2206F0D4C2D02777FAA7 /* Sources */,
+				734FC175C3839A578905B28F /* Resources */,
 			);
 			buildRules = (
 			);
@@ -261,6 +265,17 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		734FC175C3839A578905B28F /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2CD2CE87AA709F20311A906D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		428D2206F0D4C2D02777FAA7 /* Sources */ = {

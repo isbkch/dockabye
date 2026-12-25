@@ -157,6 +157,9 @@ final class Bedroom {
 
     // MARK: Bedtime
 
+    /// While undoing, the action keeps the name it already had.
+    private func nameUndo(_ s: String) { if !undo.isUndoing, !undo.isRedoing { undo.setActionName(s) } }
+
     func tuck(_ id: String) {
         guard let i = index(id), sleepers[i].status == .awake, phase != .lightsOut else { return }
         if sleepers[i].settling { wishes[id] = .asleep; return }
@@ -172,7 +175,7 @@ final class Bedroom {
         prefs.tucked.append(.init(id: id, name: s.name, path: s.path, quit: s.quit))
         page = Rhyme.tucked(name: s.name, line: s.line, left: awake.count, print: SmallPrint.text(s.facts, now: now()))
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.wake(id) } }
-        undo.setActionName("Tucking In \(s.name)")
+        nameUndo("Tucking In \(s.name)")
         onMoment?(.tucked(id))
         Task {
             let gone = await hands.tuck(id, style: style)
@@ -214,7 +217,7 @@ final class Bedroom {
         forget(id)
         page = wasMorning ? Rhyme.rose(name: s.name, left: asleep.count) : Rhyme.woke(name: s.name, awake: awake.count)
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.tuck(id) } }
-        undo.setActionName("Waking \(s.name)")
+        nameUndo("Waking \(s.name)")
         onMoment?(.woke(id))
         Task {
             let up = await hands.wake(id, path: s.path)
@@ -269,7 +272,7 @@ final class Bedroom {
             page = Rhyme.mustSleep(name: name)
         }
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.setStaysUp(id, !stays) } }
-        undo.setActionName(stays ? "Letting \(name) Stay Up" : "Sending \(name) to Bed")
+        nameUndo(stays ? "Letting \(name) Stay Up" : "Sending \(name) to Bed")
     }
 
     /// Any key, anywhere: do the next obvious thing. This is the toddler's entire interface.
@@ -296,7 +299,7 @@ final class Bedroom {
         for id in ids { if toBed { tuck(id) } else { wake(id) } }
         undo.enableUndoRegistration()
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.everybody(ids, toBed: !toBed) } }
-        undo.setActionName(toBed ? "Tucking In Everybody" : "Waking Everybody")
+        nameUndo(toBed ? "Tucking In Everybody" : "Waking Everybody")
         if ids.count > 1 { page = toBed ? Rhyme.everybodyTucked(ids.count) : Rhyme.everybodyUp(morning: morning) }
     }
 
@@ -441,7 +444,7 @@ final class Bedroom {
         nights.removeAll { $0.day == day }
         do { try log.save(nights) } catch { trouble = "The quilt could not be saved: \(error.localizedDescription)" }
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.restore(gone) } }
-        undo.setActionName("Unpicking a Square")
+        nameUndo("Unpicking a Square")
     }
 
     private func restore(_ night: Night) {

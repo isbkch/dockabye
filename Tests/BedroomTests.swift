@@ -128,6 +128,50 @@ final class BedroomTests: XCTestCase {
         XCTAssertEqual(r.awake.count, 3)
     }
 
+    func testGroupUndoRedoStaysAGroup() async {
+        let r = room()
+        r.tuckEverybody(); await settle()
+        r.undo.undo(); await settle()
+        XCTAssertEqual(r.undo.redoActionName, "Tucking In Everybody")
+        r.undo.redo(); await settle()
+        XCTAssertTrue(r.everybodyAsleep)
+        XCTAssertEqual(r.undo.undoActionName, "Tucking In Everybody")
+    }
+
+    func testChangingYourMindWhileTheAppIsStillAnswering() async {
+        let r = room()
+        r.toggle("a"); r.toggle("a")                    // in, and straight out again
+        await settle()
+        XCTAssertEqual(r.sleepers[0].status, .awake)
+        XCTAssertEqual(hands.log, ["tuck a hide", "wake a"])
+        r.toggle("b"); r.toggle("b"); r.toggle("b")     // in, out, no, in
+        await settle()
+        XCTAssertEqual(r.sleepers[1].status, .asleep)
+        XCTAssertFalse(r.sleepers.contains { $0.settling })
+    }
+
+    func testUndoRightAfterTuckingIsNotLost() async {
+        let r = room()
+        r.tuck("a"); r.undo.undo()
+        await settle()
+        XCTAssertEqual(r.sleepers[0].status, .awake)
+    }
+
+    func testPageTurnsToTheLampOnceEverybodyIsAsleep() async {
+        let r = room()
+        for id in ["a", "b", "c"] { r.tuck(id); await settle() }
+        XCTAssertEqual(r.page.line, "Everybody’s asleep.")
+    }
+
+    func testTonightIsSewnOnlyAfterTheLamp() async {
+        let r = room()
+        XCTAssertFalse(r.tonightIsSewn)
+        r.tuckEverybody(); await settle()
+        XCTAssertFalse(r.tonightIsSewn)
+        r.pressLamp(); await settle()
+        XCTAssertTrue(r.tonightIsSewn)
+    }
+
     func testQuitAppsStayInBedUntilMorningAcrossRelaunch() async {
         let r = room { $0.style = .quit }
         r.tuckEverybody(); await settle()

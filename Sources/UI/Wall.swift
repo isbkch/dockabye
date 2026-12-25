@@ -12,7 +12,7 @@ extension String {
 /// The words on the wall. Big for the child, small print for the grown-up.
 struct WallText: View {
     var page: Page
-    var layout: BedLayout
+    var room: CGSize           // the patch of wall it may use
     var bright: Bool           // light wallpaper behind the words
     var calm: Bool
 
@@ -26,7 +26,7 @@ struct WallText: View {
             }
             if let small = page.smallPrint, !small.isEmpty {
                 Text(small.spaced)
-                    .font(Type.gill(max(13, size * 0.32)))
+                    .font(Type.gill(max(14, size * 0.31)))
                     .opacity(bright ? 0.88 : 0.86)
                     .padding(.top, size * 0.14)
                     .contentTransition(.numericText())
@@ -36,7 +36,7 @@ struct WallText: View {
         .lineSpacing(0)
         .fixedSize(horizontal: false, vertical: true)
         .multilineTextAlignment(.leading)
-        .frame(width: layout.text.width, height: layout.text.height, alignment: .topLeading)
+        .frame(width: room.width, height: room.height, alignment: .topLeading)
         .id(page.line + (page.second ?? ""))
         .transition(calm ? .opacity : .asymmetric(insertion: .opacity.combined(with: .offset(y: 8)), removal: .opacity))
         .accessibilityElement(children: .combine)
@@ -46,16 +46,16 @@ struct WallText: View {
 
     /// Largest size at which this page still fits its patch of wall.
     private var fit: CGFloat {
-        var s = min(layout.text.height * 0.27, layout.text.width * 0.085, 62)
+        var s = min(room.height * 0.27, room.width * 0.085, 88)
         func lines(_ t: String?, _ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
             guard let t, !t.isEmpty else { return 0 }
             let f = NSFont(name: weight == .semibold ? "GillSans-SemiBold" : "GillSans", size: size) ?? .systemFont(ofSize: size, weight: weight)
-            return (t as NSString).boundingRect(with: CGSize(width: layout.text.width - 4, height: 4000), options: [.usesLineFragmentOrigin, .usesFontLeading],
+            return (t as NSString).boundingRect(with: CGSize(width: room.width - 4, height: 4000), options: [.usesLineFragmentOrigin, .usesFontLeading],
                                                 attributes: [.font: f]).height
         }
         while s > 15 {
-            let h = lines(page.line, s, .semibold) + lines(page.second, s * 0.72, .regular) + lines(page.smallPrint, max(13, s * 0.32), .regular) + s * 0.4
-            if h <= layout.text.height { break }
+            let h = lines(page.line, s, .semibold) + lines(page.second, s * 0.72, .regular) + lines(page.smallPrint, max(14, s * 0.31), .regular) + s * 0.4
+            if h <= room.height { break }
             s -= 1
         }
         return s
@@ -78,13 +78,14 @@ struct Nursery: View {
     var body: some View {
         GeometryReader { geo in
             let layout = BedLayout(size: geo.size, count: bedroom.sleepers.count)
+            let button: CGFloat = bedroom.phase == .morning ? 50 : 0
             let bright = bedroom.phase == .morning || (scheme == .light && bedroom.phase != .lightsOut)
             ZStack(alignment: .topLeading) {
                 Room(view: home.room)
                 if home.room.hasMetal {
                     if bedroom.prefs.seenLetter {
                         ZStack(alignment: .topLeading) {
-                            WallText(page: bedroom.page, layout: layout, bright: bright, calm: reduceMotion)
+                            WallText(page: bedroom.page, room: CGSize(width: layout.text.width, height: layout.text.height - button), bright: bright, calm: reduceMotion)
                         }
                         .offset(x: layout.text.minX, y: layout.text.minY)
                         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86), value: bedroom.page)
@@ -95,7 +96,7 @@ struct Nursery: View {
                 } else {
                     NoMetal()
                 }
-                if home.littleHands { EscapeRing(progress: home.escaping) }
+                if home.littleHands { EscapeRing(progress: home.escaping, explaining: home.explaining) }
             }
             .overlay(alignment: .bottom) { if let t = bedroom.trouble { Trouble(text: t) { bedroom.trouble = nil } } }
         }
@@ -114,7 +115,8 @@ struct Nursery: View {
                 home.focusRoom()
             }
             .buttonStyle(ClothButton())
-            .position(x: layout.window.midX, y: layout.window.maxY + 52)
+            .fixedSize()
+            .offset(x: layout.text.minX, y: layout.text.maxY - 42)
             .transition(.opacity)
         }
     }
@@ -168,7 +170,25 @@ struct NoMetal: View {
 /// Shows while Escape is held in Little Hands mode.
 struct EscapeRing: View {
     var progress: Double
+    var explaining: Bool
     var body: some View {
+        ZStack {
+            HStack(spacing: 10) {
+                Text("esc").font(Type.gill(14, .semibold)).padding(.horizontal, 9).padding(.vertical, 5)
+                    .background(RoundedRectangle(cornerRadius: 5).stroke(Color(red: 1, green: 0.85, blue: 0.55), lineWidth: 1.5))
+                Text("Every key tucks somebody in. Grown-ups: hold Escape to get out.").font(Type.gill(18))
+            }
+            .foregroundStyle(.white).padding(.horizontal, 18).padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 12).fill(Color(red: 0.10, green: 0.11, blue: 0.20).opacity(0.92)))
+            .opacity(explaining && progress < 0.05 ? 1 : 0)
+            .animation(.easeInOut(duration: 0.4), value: explaining)
+            .frame(maxHeight: .infinity, alignment: .bottom).padding(.bottom, 22)
+            ring
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .allowsHitTesting(false)
+    }
+    private var ring: some View {
         VStack(spacing: 10) {
             ZStack {
                 Circle().stroke(.white.opacity(0.25), lineWidth: 6)
@@ -179,7 +199,5 @@ struct EscapeRing: View {
         .padding(18)
         .background(RoundedRectangle(cornerRadius: 14).fill(Color(red: 0.10, green: 0.11, blue: 0.20).opacity(0.92)))
         .opacity(progress > 0.05 ? 1 : 0)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .allowsHitTesting(false)
     }
 }

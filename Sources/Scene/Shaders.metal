@@ -105,7 +105,7 @@ static float3 sky(constant Room &u, float2 q, float unit) {     // q: 0..1 in th
     float px = 1 / (u.window.w * unit);
     // One star for every app that is asleep, and a few faint ones for company.
     for (int i = 0; i < 46; i++) {
-        float2 s = float2(h21(float2(i, 3.1)), h21(float2(i, 8.7)) * .62 + .03);
+        float2 s = float2(fract(.37 + i * .7548777), fract(.11 + i * .5698403) * .60 + .05) + (float2(h21(float2(i, 3.1)), h21(float2(i, 8.7))) - .5) * .05;
         if (abs(s.x - .5) < .07) s.x += s.x < .5 ? -.09 : .09;           // not behind the glazing bars
         if (length((s - float2(.70, .24)) * float2(aspect, 1)) < .19) s = float2(s.x * .5 + .02, s.y + .06);   // or the moon
         s.x *= aspect;
@@ -253,7 +253,7 @@ static float4 pillow(ItemOut in, constant Room &u) {
 
 static float4 pyjamas(ItemOut in, constant Room &u) {
     float s = u.head; float2 q = in.q / s; float wave = in.p.y;
-    float w = .255 + .05 * smoothstep(-.4, .4, q.y); float d = rbox(q - float2(0, .22), float2(w, .62), .22);
+    float w = .255 + .05 * smoothstep(-.4, .4, q.y); float d = rbox(q - float2(0, .14), float2(w, .54), .22);
     float2 ha = float2(-.41, .00 - .12 * wave), hb = float2(.41, .00 + .12 * wave);
     float2 A1 = bez(q, float2(-.15, -.20), float2(-.36, -.20), ha, .105, .088), A2 = bez(q, float2(.15, -.20), float2(.36, -.20), hb, .105, .088);
     float arms = min(A1.x, A2.x); d = smin(d, arms, .035);
@@ -263,7 +263,7 @@ static float4 pyjamas(ItemOut in, constant Room &u) {
     float3 c = mix(in.a.rgb, linen, st);
     float placket = smoothstep(.052, .046, abs(q.x)); c = mix(c, mix(in.a.rgb, linen, .55), placket * .8);
     float btn = length(float2(q.x, (fract(q.y * 3.1) - .5) / 3.1)) - .022; c = mix(c, linen * 1.05, cov(btn * s));
-    float crease = smoothstep(.03, .0, abs(arms)) * step(rbox(q - float2(0, .22), float2(w, .62), .22), -.02); c *= 1 - .22 * crease;
+    float crease = smoothstep(.03, .0, abs(arms)) * step(rbox(q - float2(0, .14), float2(w, .54), .22), -.02); c *= 1 - .22 * crease;
     float collar = max(length(q - float2(0, -.36)) - .17, -(length(q - float2(0, -.42)) - .12)); c = mix(c, linen, cov(collar * s));
     float4 o = pm(c * light(u, float3(in.w, 42), n), cov(d * s));
     float2 hc = q.x < 0 ? q - ha : q - hb;

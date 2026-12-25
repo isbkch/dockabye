@@ -16,7 +16,7 @@ final class RoomView: MTKView, NSMenuItemValidation {
     private var menuTarget: String?
     private lazy var lampElement = Spot(parent: self, facts: { [weak self] in
         guard let self else { return Spot.Facts() }
-        return Spot.Facts(label: "Bedside lamp", value: bedroom.phase == .lightsOut ? "off" : "on", help: "When everybody is asleep, turns off the light.",
+        return Spot.Facts(label: "Bedside lamp", value: bedroom.phase == .bedtime ? "on" : "off", help: "When everybody is asleep, turns off the light.",
                           frame: screenRect(renderer?.layout.lampRect ?? .zero))
     }, press: { [weak self] in self?.bedroom.pressLamp() })
     private var people: [String: Spot] = [:]

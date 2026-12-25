@@ -8,11 +8,12 @@ final class Home: NSObject, NSWindowDelegate {
     let bedroom: Bedroom
     @ObservationIgnored let room: RoomView
     @ObservationIgnored let icons = Icons()
-    @ObservationIgnored private let hands = WorkspaceHands()
+    @ObservationIgnored private let hands: AppHands
     @ObservationIgnored private let sound = Sound()
     @ObservationIgnored private let teller: Storyteller
     @ObservationIgnored private var window: NSWindow?
     @ObservationIgnored private var quiltWindow: NSWindow?
+    @ObservationIgnored private var settingsWindow: NSWindow?
     @ObservationIgnored private var refreshing: Task<Void, Never>?
     @ObservationIgnored private var telling: Task<Void, Never>?
     @ObservationIgnored private var told: Set<String> = []
@@ -20,6 +21,7 @@ final class Home: NSObject, NSWindowDelegate {
     @ObservationIgnored private var escapeTimer: Timer?
     private(set) var littleHands = false
     private(set) var escaping = 0.0
+    private(set) var explaining = false
 
     static var support: URL {
         #if DEBUG
@@ -32,6 +34,14 @@ final class Home: NSObject, NSWindowDelegate {
         let file = Self.support.appendingPathComponent("bedtime.json")
         let prefs = (try? JSONDecoder().decode(Prefs.self, from: Data(contentsOf: file))) ?? Prefs()
         teller = Storyteller(url: Self.support.appendingPathComponent("lines.json"))
+        let mac = WorkspaceHands()
+        var hands: AppHands = mac
+        #if DEBUG
+        if let n = ProcessInfo.processInfo.environment["DOCKABYE_CROWD"].flatMap(Int.init) {
+            hands = CrowdHands(count: n, refusing: Set((ProcessInfo.processInfo.environment["DOCKABYE_REFUSE"] ?? "").split(separator: ",").compactMap { Int($0) }))
+        }
+        #endif
+        self.hands = hands
         bedroom = Bedroom(hands: hands, log: NightLog(url: Self.support.appendingPathComponent("quilt.json")), prefs: prefs, savePrefs: { p in
             try? FileManager.default.createDirectory(at: Self.support, withIntermediateDirectories: true)
             try? JSONEncoder().encode(p).write(to: file, options: .atomic)
@@ -42,7 +52,7 @@ final class Home: NSObject, NSWindowDelegate {
         bedroom.colors = { [weak bedroom] id in icons.colors(id: id, path: bedroom?.sleepers.first { $0.id == id }?.path ?? "") }
         bedroom.onMoment = { [weak self] m in self?.moment(m) }
         bedroom.open()
-        hands.onChange = { [weak self] in self?.somethingMoved() }
+        mac.onChange = { [weak self] in self?.somethingMoved() }
         let nc = NSWorkspace.shared.notificationCenter
         nc.addObserver(self, selector: #selector(screenWoke), name: NSWorkspace.screensDidWakeNotification, object: nil)
         nc.addObserver(self, selector: #selector(screenWoke), name: NSWorkspace.didWakeNotification, object: nil)
@@ -64,6 +74,7 @@ final class Home: NSObject, NSWindowDelegate {
             w.titleVisibility = .hidden
             w.titlebarAppearsTransparent = true
             w.isReleasedWhenClosed = false
+            w.isRestorable = false
             w.contentMinSize = NSSize(width: 720, height: 540)
             w.collectionBehavior = [.fullScreenPrimary]
             w.backgroundColor = NSColor(red: 0.10, green: 0.13, blue: 0.20, alpha: 1)
@@ -149,6 +160,8 @@ final class Home: NSObject, NSWindowDelegate {
         guard on != littleHands, let window else { return }
         littleHands = on
         escaping = 0
+        explaining = on
+        if on { Task { [weak self] in try? await Task.sleep(for: .seconds(7)); self?.explaining = false } }
         if on != window.styleMask.contains(.fullScreen) { window.toggleFullScreen(nil) } else { applyLock() }
         if !on { NSApp.presentationOptions = window.styleMask.contains(.fullScreen) ? [.fullScreen, .autoHideDock, .autoHideMenuBar] : [] }
         focusRoom()
@@ -193,7 +206,28 @@ final class Home: NSObject, NSWindowDelegate {
         escaping = 0
     }
 
-    // MARK: The quilt
+    // MARK: The other windows
+
+    func showSettings() {
+        if settingsWindow == nil {
+            let w = NSWindow(contentViewController: NSHostingController(rootView: SettingsView(bedroom: bedroom)))
+            w.styleMask = [.titled, .closable]
+            w.title = "Dockabye Settings"
+            w.isReleasedWhenClosed = false
+            w.isRestorable = false
+            w.center()
+            settingsWindow = w
+        }
+        settingsWindow?.makeKeyAndOrderFront(nil)
+    }
+
+    func showAbout() {
+        let words = NSAttributedString(string: "Your apps, in bed.\nMade for small hands and tired grown-ups.",
+                                       attributes: [.font: NSFont(name: "GillSans", size: 13) ?? .systemFont(ofSize: 12), .foregroundColor: NSColor.labelColor,
+                                                    .paragraphStyle: { let p = NSMutableParagraphStyle(); p.alignment = .center; p.lineSpacing = 2; return p }()])
+        NSApp.orderFrontStandardAboutPanel(options: [.credits: words])
+    }
+
 
     func showQuilt() {
         if quiltWindow == nil {
@@ -201,6 +235,7 @@ final class Home: NSObject, NSWindowDelegate {
             w.title = "The Quilt"
             w.titlebarAppearsTransparent = true
             w.isReleasedWhenClosed = false
+            w.isRestorable = false
             w.contentMinSize = NSSize(width: 460, height: 420)
             w.tabbingMode = .disallowed
             let host = NSHostingView(rootView: QuiltWall(bedroom: bedroom))

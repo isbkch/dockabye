@@ -85,6 +85,14 @@ enum Rhyme {
                    smallPrint: "Press one to wake it, or choose Wake Everybody.")
     }
 
+    static func everybodyTucked(_ n: Int) -> Page {
+        Page(line: "Night night, everybody.", second: "\(capital(word(n))) at once. Very efficient.")
+    }
+
+    static func everybodyUp(morning: Bool) -> Page {
+        morning ? Page(line: "Morning, everybody!", second: "Have a lovely day.") : Page(line: "Everybody’s up again!", second: "Well, that didn’t last.")
+    }
+
     static func rose(name: String, left: Int) -> Page {
         Page(line: "Morning, \(name)!", second: left == 0 ? "That’s everybody. Have a lovely day." : left == 1 ? "One still snoozing." : "\(capital(word(left))) still snoozing.")
     }

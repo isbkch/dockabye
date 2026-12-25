@@ -201,7 +201,7 @@ struct QuiltWall: View {
             .zIndex(hovered == n.day ? 1 : 0)
             .onHover { hovered = $0 ? n.day : (hovered == n.day ? nil : hovered) }
             .contextMenu {
-                Button("Save This Square…") { save([n]) }
+                Button("Save This Square…") { Self.save([n]) { failure = $0 } }
                 Divider()
                 Button("Unpick This Square") { bedroom.removeNight(n.day) }
             }
@@ -234,19 +234,19 @@ struct QuiltWall: View {
             }
             .lineLimit(2)
             Spacer()
-            if !nights.isEmpty { Button("Save as Picture…") { save(nights) }.buttonStyle(ClothButton()) }
+            if !nights.isEmpty { Button("Save as Picture…") { Self.save(nights) { failure = $0 } }.buttonStyle(ClothButton()) }
         }
         .foregroundStyle(bright ? Thread.ink : Color(red: 0.96, green: 0.93, blue: 0.86))
         .padding(.horizontal, 26).frame(height: 78)
     }
 
-    private func save(_ nights: [Night]) {
-        guard let png = Self.picture(nights) else { failure = "The picture could not be made."; return }
+    static func save(_ nights: [Night], failed: (String?) -> Void) {
+        guard let png = picture(nights) else { return failed("The picture could not be made.") }
         let p = NSSavePanel()
         p.allowedContentTypes = [.png]
         p.nameFieldStringValue = nights.count == 1 ? "Dockabye \(nights[0].day).png" : "Dockabye Quilt.png"
         guard p.runModal() == .OK, let url = p.url else { return }
-        do { try png.write(to: url); failure = nil } catch { failure = "Could not save: \(error.localizedDescription)" }
+        do { try png.write(to: url); failed(nil) } catch { failed("The picture could not be saved: \(error.localizedDescription)") }
     }
 
     /// Drawn straight into 8-bit sRGB so the file looks the same everywhere.

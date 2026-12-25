@@ -90,6 +90,7 @@ final class Bedroom {
     @ObservationIgnored private var order: [String] = []       // tuck-in order, for the quilt square
     @ObservationIgnored private var lightsTask: Task<Void, Never>?
     @ObservationIgnored private var logReadable = true
+    @ObservationIgnored private var wishes: [String: Sleeper.Status] = [:]   // asked for while the app was still answering
 
     init(hands: AppHands, log: NightLog, prefs: Prefs, now: @escaping () -> Date = Date.init,
          pause: @escaping (Double) async -> Void = { try? await Task.sleep(for: .seconds($0)) },
@@ -157,7 +158,8 @@ final class Bedroom {
     // MARK: Bedtime
 
     func tuck(_ id: String) {
-        guard let i = index(id), sleepers[i].status == .awake, !sleepers[i].settling, phase != .lightsOut else { return }
+        guard let i = index(id), sleepers[i].status == .awake, phase != .lightsOut else { return }
+        if sleepers[i].settling { wishes[id] = .asleep; return }
         if phase == .morning { phase = .bedtime }
         let style: TuckStyle = id == "com.apple.finder" ? .hide : prefs.style
         sleepers[i].status = .asleep
@@ -182,9 +184,12 @@ final class Bedroom {
                 forget(id)
                 if phase == .bedtime { page = Rhyme.refused(name: s.name) }
                 onMoment?(.refused(id))
+            } else if wishes[id] == .awake {
+                wake(id)
             } else if everybodyAsleep {
                 turnToLamp()
             }
+            wishes[id] = nil
         }
     }
 
@@ -199,7 +204,8 @@ final class Bedroom {
     }
 
     func wake(_ id: String) {
-        guard let i = index(id), sleepers[i].status == .asleep, !sleepers[i].settling else { return }
+        guard let i = index(id), sleepers[i].status == .asleep else { return }
+        if sleepers[i].settling { wishes[id] = .awake; return }
         if phase == .lightsOut { lampOn() }
         let wasMorning = phase == .morning
         sleepers[i].status = .awake
@@ -220,9 +226,12 @@ final class Bedroom {
                 sleepers.remove(at: j)
                 page = Page(line: "\(s.name) isn’t coming.", second: "It may have moved house.", smallPrint: "The app could not be opened.")
                 onMoment?(.left(id))
+            } else if wishes[id] == .asleep {
+                tuck(id)
             } else {
                 refresh()
             }
+            wishes[id] = nil
         }
     }
 
@@ -233,6 +242,7 @@ final class Bedroom {
 
     func toggle(_ id: String) {
         guard let i = index(id) else { return }
+        if wishes.removeValue(forKey: id) != nil { return }      // changed their mind back again
         switch sleepers[i].status {
         case .awake: tuck(id)
         case .asleep: wake(id)
@@ -275,18 +285,19 @@ final class Bedroom {
         }
     }
 
-    func tuckEverybody() {
-        undo.beginUndoGrouping()
-        for s in awake { tuck(s.id) }
-        undo.setActionName("Tucking In Everybody")
-        undo.endUndoGrouping()
-    }
+    func tuckEverybody() { everybody(awake.map(\.id), toBed: true) }
+    func wakeEverybody() { everybody(asleep.map(\.id), toBed: false) }
 
-    func wakeEverybody() {
-        undo.beginUndoGrouping()
-        for s in asleep { wake(s.id) }
-        undo.setActionName("Waking Everybody")
-        undo.endUndoGrouping()
+    /// Moves several at once, as one thing to undo.
+    private func everybody(_ ids: [String], toBed: Bool) {
+        guard !ids.isEmpty, phase != .lightsOut || !toBed else { return }
+        let morning = phase == .morning
+        undo.disableUndoRegistration()
+        for id in ids { if toBed { tuck(id) } else { wake(id) } }
+        undo.enableUndoRegistration()
+        undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.everybody(ids, toBed: !toBed) } }
+        undo.setActionName(toBed ? "Tucking In Everybody" : "Waking Everybody")
+        if ids.count > 1 { page = toBed ? Rhyme.everybodyTucked(ids.count) : Rhyme.everybodyUp(morning: morning) }
     }
 
     // MARK: The lamp

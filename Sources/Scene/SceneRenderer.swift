@@ -227,8 +227,9 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
     }
 
     private func hemLine(_ i: Int) -> Float {
-        let b = bodies[i]
         let awake = Float(BedLayout.hemAwake * 100), asleep = Float(BedLayout.hemAsleep * 100)
+        guard bodies.indices.contains(i) else { return asleep }      // nobody here: the bed is made
+        let b = bodies[i]
         let base = awake + (asleep - awake) * b.tuck
         return base - 15 * b.glow
     }
@@ -350,7 +351,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
             for i in cloths.indices {
                 let bunk = layout.bunks[i]
                 let busy = cloths[i].fresh || cloths[i].cloth.energy > 0.035
-                    || bodies[bunk.first..<(bunk.first + bunk.count)].contains { $0.held != nil || abs($0.vTuck) > 0.003 || abs($0.tuck - ($0.status == .awake ? 0 : 1)) > 0.002 || abs($0.glow - ($0.status == .late ? 1 : 0)) > 0.004 }
+                    || bodies.dropFirst(bunk.first).prefix(bunk.count).contains { $0.held != nil || abs($0.vTuck) > 0.003 || abs($0.tuck - ($0.status == .awake ? 0 : 1)) > 0.002 || abs($0.glow - ($0.status == .late ? 1 : 0)) > 0.004 }
                 guard busy else { continue }
                 moving = true
                 cloths[i].cloth.step(hem: hem(i, cloths[i].cloth), ground: ground(i))

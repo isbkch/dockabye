@@ -23,7 +23,7 @@ struct BedLayout: Equatable {
     var floorY: CGFloat
 
     static let slotRatio: CGFloat = 1.24
-    static let maxHead: CGFloat = 168
+    static let maxHead: CGFloat = 236
 
     init(size: CGSize, count: Int) {
         self.size = size
@@ -69,9 +69,9 @@ struct BedLayout: Equatable {
         lampScale = min(max(h * 0.15, 78), lampRoom * 0.92)
         lamp = CGPoint(x: max((cx - bedW / 2) / 2, lampScale * 0.56), y: floorY - lampScale * 1.62)
 
-        let winW = min(w * 0.19, h * 0.27)
-        window = CGRect(x: w - margin - winW, y: h * 0.075, width: winW, height: h * 0.27 - h * 0.02)
-        let textX = max(margin, cx - bedW / 2)
+        let winW = min(w * 0.19, h * 0.25)
+        window = CGRect(x: w - margin - winW, y: h * 0.07, width: winW, height: h * 0.225)
+        let textX = max(margin, min(cx - bedW / 2, lampRoom))
         text = CGRect(x: textX, y: h * 0.075, width: max(200, window.minX - textX - margin), height: h * 0.25)
     }
 

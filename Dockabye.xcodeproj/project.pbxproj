@@ -36,7 +36,9 @@
 		99D64B7A1F4584344C5B5773 /* MusicBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B305EA32ADB37A1A288FAF80 /* MusicBox.swift */; };
 		ADE9D39A2D04DF955D9443DD /* MoonPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */; };
 		AFA15148D1F116B8112A6367 /* Wall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845063A8BADAFA6FABD36A45 /* Wall.swift */; };
+		B0ED30F7C0E22567CF0345BF /* Menus.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5127D8DB37E8BB6EDCF16D0D /* Menus.swift */; };
 		B23CA6147FBB11DDCAEE8541 /* MusicBoxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA567A7F1D3A3B9C8496A05 /* MusicBoxTests.swift */; };
+		B312033688ED74924CADD7E2 /* CrowdHands.swift in Sources */ = {isa = PBXBuildFile; fileRef = 141F06A9166EDE9E61410FCD /* CrowdHands.swift */; };
 		C2DDCE3402576CBEA9A08460 /* SmallPrint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230ACB76092A87F77A1897BF /* SmallPrint.swift */; };
 		CCE61CCB279FF9F534E0B085 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18198D77ADA89D67B3E4A05 /* SettingsView.swift */; };
 		E9E86D79683B19B081496BFC /* WorkspaceHands.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFEB0A0149DB805050429B31 /* WorkspaceHands.swift */; };
@@ -47,12 +49,14 @@
 /* Begin PBXFileReference section */
 		028D2D7366EDD893C6F0C03C /* Cloth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cloth.swift; sourceTree = "<group>"; };
 		0488430996EEA7F882D9503A /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
+		141F06A9166EDE9E61410FCD /* CrowdHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrowdHands.swift; sourceTree = "<group>"; };
 		1628CD9BE199F45F24ADB786 /* Driver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Driver.swift; sourceTree = "<group>"; };
 		230ACB76092A87F77A1897BF /* SmallPrint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallPrint.swift; sourceTree = "<group>"; };
 		29198BA0E26A65724B4F6AF9 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
 		34C58D7F7D382B7D0BE7C33B /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		391B94F3345C81C3BBFD7B67 /* DockabyeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockabyeApp.swift; sourceTree = "<group>"; };
 		3D40119429E7E03A807442B1 /* Bedroom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bedroom.swift; sourceTree = "<group>"; };
+		5127D8DB37E8BB6EDCF16D0D /* Menus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Menus.swift; sourceTree = "<group>"; };
 		5350D47D4DB902032994843F /* BedroomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedroomTests.swift; sourceTree = "<group>"; };
 		55AA1038CE24572DC48E1827 /* DockabyeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DockabyeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5FB9CF8921E004CC84D4C28E /* BedLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedLayout.swift; sourceTree = "<group>"; };
@@ -117,6 +121,7 @@
 		731A250988947BCFA86487B2 /* Debug */ = {
 			isa = PBXGroup;
 			children = (
+				141F06A9166EDE9E61410FCD /* CrowdHands.swift */,
 				1628CD9BE199F45F24ADB786 /* Driver.swift */,
 			);
 			path = Debug;
@@ -162,6 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				98DD371F49B7F119C832CA2A /* Letter.swift */,
+				5127D8DB37E8BB6EDCF16D0D /* Menus.swift */,
 				DC56ED08CAFCC0D6CB779EF7 /* QuiltWall.swift */,
 				F18198D77ADA89D67B3E4A05 /* SettingsView.swift */,
 				845063A8BADAFA6FABD36A45 /* Wall.swift */,
@@ -264,12 +270,14 @@
 				7D6690F1AA8CCD63A03C24A2 /* BedLayout.swift in Sources */,
 				281B5B61A8FA9DBA79ED2EB9 /* Bedroom.swift in Sources */,
 				5DF8C2805FF548E3EA51B685 /* Cloth.swift in Sources */,
+				B312033688ED74924CADD7E2 /* CrowdHands.swift in Sources */,
 				82A46C6828498091E3256740 /* DockabyeApp.swift in Sources */,
 				81C506528F782AF120CF479F /* Driver.swift in Sources */,
 				3CC3B36A0CD606BFE47292D5 /* Home.swift in Sources */,
 				F8BB04CD50913DC13789E499 /* Icons.swift in Sources */,
 				977396E5711878DBAAFA3BED /* Letter.swift in Sources */,
 				2F053240E4C9211D0B82478B /* LineBank.swift in Sources */,
+				B0ED30F7C0E22567CF0345BF /* Menus.swift in Sources */,
 				59C9F4BFA224376A1E19C392 /* MoonPhase.swift in Sources */,
 				606236518C555674E5EE248C /* MusicBox.swift in Sources */,
 				3AF1CF32D01018888F9A4579 /* NightLog.swift in Sources */,

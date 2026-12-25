@@ -88,7 +88,7 @@ final class Cloth {
                                 q[i] = p[i]
                             }
                             let b = (rows - 1) * cols + c
-                            p[b] = SIMD3(x, foot, 4)
+                            p[b] = SIMD3(x, foot, ground(x, foot) + 4)
                             q[b] = p[b]
                         }
                     }

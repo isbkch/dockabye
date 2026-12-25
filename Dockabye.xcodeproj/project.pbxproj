@@ -1,0 +1,544 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0930A09BFB443585F15E10A5 /* BedroomTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5350D47D4DB902032994843F /* BedroomTests.swift */; };
+		1071B3BE02AAEAA3C66F53F7 /* NightLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */; };
+		281B5B61A8FA9DBA79ED2EB9 /* Bedroom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D40119429E7E03A807442B1 /* Bedroom.swift */; };
+		295D9F506CC54E0AA0661A0D /* Shaders.metal in Sources */ = {isa = PBXBuildFile; fileRef = 29198BA0E26A65724B4F6AF9 /* Shaders.metal */; };
+		2F053240E4C9211D0B82478B /* LineBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AB74CFCB7895F2AAF29F44 /* LineBank.swift */; };
+		3AF1CF32D01018888F9A4579 /* NightLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */; };
+		3C3F36CFC33E1A94282C894A /* Rhyme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA061BA676C2E16D9B93386 /* Rhyme.swift */; };
+		3CC3B36A0CD606BFE47292D5 /* Home.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34C58D7F7D382B7D0BE7C33B /* Home.swift */; };
+		3FB83D3E1AC117D5F4A5ACFD /* Cloth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028D2D7366EDD893C6F0C03C /* Cloth.swift */; };
+		4183A6F0A122C1BC79F8A36A /* Sound.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF894A085F1FAB285DA43658 /* Sound.swift */; };
+		47153B037CC6BE0804203AE4 /* CoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6DD600EAF0E652C53F9567C /* CoreTests.swift */; };
+		4DF86440DBB9BCC14E410166 /* BedLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB9CF8921E004CC84D4C28E /* BedLayout.swift */; };
+		51D7B642949BA9B7B22F8F3B /* SceneRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5E0A5198DFCE105ACAABD95 /* SceneRenderer.swift */; };
+		547611FE0B9178EAB9E9944B /* Storyteller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6551E68B8145D1546B6796D5 /* Storyteller.swift */; };
+		59C9F4BFA224376A1E19C392 /* MoonPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */; };
+		5CB5F1B4EB15C802D77608FB /* SmallPrint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230ACB76092A87F77A1897BF /* SmallPrint.swift */; };
+		5DF8C2805FF548E3EA51B685 /* Cloth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 028D2D7366EDD893C6F0C03C /* Cloth.swift */; };
+		5FBBDEF46F241ECD644EA8C2 /* Rhyme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BA061BA676C2E16D9B93386 /* Rhyme.swift */; };
+		606236518C555674E5EE248C /* MusicBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B305EA32ADB37A1A288FAF80 /* MusicBox.swift */; };
+		70CB3BFD8E3399E2FAC26DC6 /* RoomView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0488430996EEA7F882D9503A /* RoomView.swift */; };
+		781D1F29BB51BA82FF005849 /* Bedroom.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D40119429E7E03A807442B1 /* Bedroom.swift */; };
+		7CDEDB0393DC0A7579FDE3B3 /* QuiltWall.swift in Sources */ = {isa = PBXBuildFile; fileRef = DC56ED08CAFCC0D6CB779EF7 /* QuiltWall.swift */; };
+		7D6690F1AA8CCD63A03C24A2 /* BedLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB9CF8921E004CC84D4C28E /* BedLayout.swift */; };
+		81C506528F782AF120CF479F /* Driver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1628CD9BE199F45F24ADB786 /* Driver.swift */; };
+		82A46C6828498091E3256740 /* DockabyeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 391B94F3345C81C3BBFD7B67 /* DockabyeApp.swift */; };
+		977396E5711878DBAAFA3BED /* Letter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98DD371F49B7F119C832CA2A /* Letter.swift */; };
+		99D64B7A1F4584344C5B5773 /* MusicBox.swift in Sources */ = {isa = PBXBuildFile; fileRef = B305EA32ADB37A1A288FAF80 /* MusicBox.swift */; };
+		ADE9D39A2D04DF955D9443DD /* MoonPhase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */; };
+		AFA15148D1F116B8112A6367 /* Wall.swift in Sources */ = {isa = PBXBuildFile; fileRef = 845063A8BADAFA6FABD36A45 /* Wall.swift */; };
+		B23CA6147FBB11DDCAEE8541 /* MusicBoxTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DA567A7F1D3A3B9C8496A05 /* MusicBoxTests.swift */; };
+		C2DDCE3402576CBEA9A08460 /* SmallPrint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 230ACB76092A87F77A1897BF /* SmallPrint.swift */; };
+		CCE61CCB279FF9F534E0B085 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F18198D77ADA89D67B3E4A05 /* SettingsView.swift */; };
+		E9E86D79683B19B081496BFC /* WorkspaceHands.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFEB0A0149DB805050429B31 /* WorkspaceHands.swift */; };
+		F8BB04CD50913DC13789E499 /* Icons.swift in Sources */ = {isa = PBXBuildFile; fileRef = B190E654DA055DD8DCAF934C /* Icons.swift */; };
+		FEF51C9C126D88D8133F96A1 /* LineBank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94AB74CFCB7895F2AAF29F44 /* LineBank.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		028D2D7366EDD893C6F0C03C /* Cloth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Cloth.swift; sourceTree = "<group>"; };
+		0488430996EEA7F882D9503A /* RoomView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomView.swift; sourceTree = "<group>"; };
+		1628CD9BE199F45F24ADB786 /* Driver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Driver.swift; sourceTree = "<group>"; };
+		230ACB76092A87F77A1897BF /* SmallPrint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmallPrint.swift; sourceTree = "<group>"; };
+		29198BA0E26A65724B4F6AF9 /* Shaders.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = Shaders.metal; sourceTree = "<group>"; };
+		34C58D7F7D382B7D0BE7C33B /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
+		391B94F3345C81C3BBFD7B67 /* DockabyeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DockabyeApp.swift; sourceTree = "<group>"; };
+		3D40119429E7E03A807442B1 /* Bedroom.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bedroom.swift; sourceTree = "<group>"; };
+		5350D47D4DB902032994843F /* BedroomTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedroomTests.swift; sourceTree = "<group>"; };
+		55AA1038CE24572DC48E1827 /* DockabyeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DockabyeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5FB9CF8921E004CC84D4C28E /* BedLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BedLayout.swift; sourceTree = "<group>"; };
+		6551E68B8145D1546B6796D5 /* Storyteller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Storyteller.swift; sourceTree = "<group>"; };
+		6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoonPhase.swift; sourceTree = "<group>"; };
+		7BA061BA676C2E16D9B93386 /* Rhyme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rhyme.swift; sourceTree = "<group>"; };
+		845063A8BADAFA6FABD36A45 /* Wall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wall.swift; sourceTree = "<group>"; };
+		8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NightLog.swift; sourceTree = "<group>"; };
+		8DA567A7F1D3A3B9C8496A05 /* MusicBoxTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBoxTests.swift; sourceTree = "<group>"; };
+		94AB74CFCB7895F2AAF29F44 /* LineBank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineBank.swift; sourceTree = "<group>"; };
+		98DD371F49B7F119C832CA2A /* Letter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Letter.swift; sourceTree = "<group>"; };
+		B190E654DA055DD8DCAF934C /* Icons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Icons.swift; sourceTree = "<group>"; };
+		B305EA32ADB37A1A288FAF80 /* MusicBox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicBox.swift; sourceTree = "<group>"; };
+		BFEB0A0149DB805050429B31 /* WorkspaceHands.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkspaceHands.swift; sourceTree = "<group>"; };
+		C9D24A1387A78C50BE7B70F9 /* Dockabye.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Dockabye.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF894A085F1FAB285DA43658 /* Sound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sound.swift; sourceTree = "<group>"; };
+		D6DD600EAF0E652C53F9567C /* CoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreTests.swift; sourceTree = "<group>"; };
+		DC56ED08CAFCC0D6CB779EF7 /* QuiltWall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuiltWall.swift; sourceTree = "<group>"; };
+		F18198D77ADA89D67B3E4A05 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F5E0A5198DFCE105ACAABD95 /* SceneRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneRenderer.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		422557EA7A6F80F414D94E1F /* System */ = {
+			isa = PBXGroup;
+			children = (
+				34C58D7F7D382B7D0BE7C33B /* Home.swift */,
+				B190E654DA055DD8DCAF934C /* Icons.swift */,
+				CF894A085F1FAB285DA43658 /* Sound.swift */,
+				6551E68B8145D1546B6796D5 /* Storyteller.swift */,
+				BFEB0A0149DB805050429B31 /* WorkspaceHands.swift */,
+			);
+			path = System;
+			sourceTree = "<group>";
+		};
+		5653B6617661C8A8EE7B26D7 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		666A3D650C673A79C0824117 = {
+			isa = PBXGroup;
+			children = (
+				5653B6617661C8A8EE7B26D7 /* Resources */,
+				FAE4803C2C7DF08651D43DD5 /* Sources */,
+				9D3337D212E1664CEDEE3652 /* Tests */,
+				6DF615331414969F1AA8E0C5 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		6DF615331414969F1AA8E0C5 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C9D24A1387A78C50BE7B70F9 /* Dockabye.app */,
+				55AA1038CE24572DC48E1827 /* DockabyeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		731A250988947BCFA86487B2 /* Debug */ = {
+			isa = PBXGroup;
+			children = (
+				1628CD9BE199F45F24ADB786 /* Driver.swift */,
+			);
+			path = Debug;
+			sourceTree = "<group>";
+		};
+		8A3C7FE89842AD62F997B2DC /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				5FB9CF8921E004CC84D4C28E /* BedLayout.swift */,
+				3D40119429E7E03A807442B1 /* Bedroom.swift */,
+				028D2D7366EDD893C6F0C03C /* Cloth.swift */,
+				94AB74CFCB7895F2AAF29F44 /* LineBank.swift */,
+				6E4DF9D85EA41B27FA9ED9D9 /* MoonPhase.swift */,
+				B305EA32ADB37A1A288FAF80 /* MusicBox.swift */,
+				8D5AD1B17EACB4452B23E4D3 /* NightLog.swift */,
+				7BA061BA676C2E16D9B93386 /* Rhyme.swift */,
+				230ACB76092A87F77A1897BF /* SmallPrint.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		93FA225687A2244AA83D4D5D /* Scene */ = {
+			isa = PBXGroup;
+			children = (
+				0488430996EEA7F882D9503A /* RoomView.swift */,
+				F5E0A5198DFCE105ACAABD95 /* SceneRenderer.swift */,
+				29198BA0E26A65724B4F6AF9 /* Shaders.metal */,
+			);
+			path = Scene;
+			sourceTree = "<group>";
+		};
+		9D3337D212E1664CEDEE3652 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				5350D47D4DB902032994843F /* BedroomTests.swift */,
+				D6DD600EAF0E652C53F9567C /* CoreTests.swift */,
+				8DA567A7F1D3A3B9C8496A05 /* MusicBoxTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B0E520FA487517D940C8850A /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				98DD371F49B7F119C832CA2A /* Letter.swift */,
+				DC56ED08CAFCC0D6CB779EF7 /* QuiltWall.swift */,
+				F18198D77ADA89D67B3E4A05 /* SettingsView.swift */,
+				845063A8BADAFA6FABD36A45 /* Wall.swift */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		FAE4803C2C7DF08651D43DD5 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				391B94F3345C81C3BBFD7B67 /* DockabyeApp.swift */,
+				8A3C7FE89842AD62F997B2DC /* Core */,
+				731A250988947BCFA86487B2 /* Debug */,
+				93FA225687A2244AA83D4D5D /* Scene */,
+				422557EA7A6F80F414D94E1F /* System */,
+				B0E520FA487517D940C8850A /* UI */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		84878B8B1555414CD2DAD3D0 /* Dockabye */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7CC3D95632702D52EF1F809A /* Build configuration list for PBXNativeTarget "Dockabye" */;
+			buildPhases = (
+				428D2206F0D4C2D02777FAA7 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Dockabye;
+			packageProductDependencies = (
+			);
+			productName = Dockabye;
+			productReference = C9D24A1387A78C50BE7B70F9 /* Dockabye.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CEABDBB48233AED1EC5D3B89 /* DockabyeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E52C801CF661BFF5F6A7D98E /* Build configuration list for PBXNativeTarget "DockabyeTests" */;
+			buildPhases = (
+				8BAC739E466D418EBD8B2377 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DockabyeTests;
+			packageProductDependencies = (
+			);
+			productName = DockabyeTests;
+			productReference = 55AA1038CE24572DC48E1827 /* DockabyeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F4AF872AF6F92E3896637D7D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					84878B8B1555414CD2DAD3D0 = {
+						ProvisioningStyle = Manual;
+					};
+					CEABDBB48233AED1EC5D3B89 = {
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = CB2B6ADA475D99F8A7D58B3E /* Build configuration list for PBXProject "Dockabye" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 666A3D650C673A79C0824117;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 6DF615331414969F1AA8E0C5 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				84878B8B1555414CD2DAD3D0 /* Dockabye */,
+				CEABDBB48233AED1EC5D3B89 /* DockabyeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		428D2206F0D4C2D02777FAA7 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7D6690F1AA8CCD63A03C24A2 /* BedLayout.swift in Sources */,
+				281B5B61A8FA9DBA79ED2EB9 /* Bedroom.swift in Sources */,
+				5DF8C2805FF548E3EA51B685 /* Cloth.swift in Sources */,
+				82A46C6828498091E3256740 /* DockabyeApp.swift in Sources */,
+				81C506528F782AF120CF479F /* Driver.swift in Sources */,
+				3CC3B36A0CD606BFE47292D5 /* Home.swift in Sources */,
+				F8BB04CD50913DC13789E499 /* Icons.swift in Sources */,
+				977396E5711878DBAAFA3BED /* Letter.swift in Sources */,
+				2F053240E4C9211D0B82478B /* LineBank.swift in Sources */,
+				59C9F4BFA224376A1E19C392 /* MoonPhase.swift in Sources */,
+				606236518C555674E5EE248C /* MusicBox.swift in Sources */,
+				3AF1CF32D01018888F9A4579 /* NightLog.swift in Sources */,
+				7CDEDB0393DC0A7579FDE3B3 /* QuiltWall.swift in Sources */,
+				3C3F36CFC33E1A94282C894A /* Rhyme.swift in Sources */,
+				70CB3BFD8E3399E2FAC26DC6 /* RoomView.swift in Sources */,
+				51D7B642949BA9B7B22F8F3B /* SceneRenderer.swift in Sources */,
+				CCE61CCB279FF9F534E0B085 /* SettingsView.swift in Sources */,
+				295D9F506CC54E0AA0661A0D /* Shaders.metal in Sources */,
+				C2DDCE3402576CBEA9A08460 /* SmallPrint.swift in Sources */,
+				4183A6F0A122C1BC79F8A36A /* Sound.swift in Sources */,
+				547611FE0B9178EAB9E9944B /* Storyteller.swift in Sources */,
+				AFA15148D1F116B8112A6367 /* Wall.swift in Sources */,
+				E9E86D79683B19B081496BFC /* WorkspaceHands.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8BAC739E466D418EBD8B2377 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4DF86440DBB9BCC14E410166 /* BedLayout.swift in Sources */,
+				781D1F29BB51BA82FF005849 /* Bedroom.swift in Sources */,
+				0930A09BFB443585F15E10A5 /* BedroomTests.swift in Sources */,
+				3FB83D3E1AC117D5F4A5ACFD /* Cloth.swift in Sources */,
+				47153B037CC6BE0804203AE4 /* CoreTests.swift in Sources */,
+				FEF51C9C126D88D8133F96A1 /* LineBank.swift in Sources */,
+				ADE9D39A2D04DF955D9443DD /* MoonPhase.swift in Sources */,
+				99D64B7A1F4584344C5B5773 /* MusicBox.swift in Sources */,
+				B23CA6147FBB11DDCAEE8541 /* MusicBoxTests.swift in Sources */,
+				1071B3BE02AAEAA3C66F53F7 /* NightLog.swift in Sources */,
+				5FBBDEF46F241ECD644EA8C2 /* Rhyme.swift in Sources */,
+				5CB5F1B4EB15C802D77608FB /* SmallPrint.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		5BF0E2EE911BAFD1661B75E6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.dockabye.Dockabye;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		5E599B9A32328296481CD7C7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Support/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.dockabye.Dockabye;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		6DD953E235E82710B8F42687 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		700294F4E915934364D04413 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.dockabye.Tests;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7C8388ECECC925561DD1913B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.dockabye.Tests;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		DE398F41DAF8E2E249AA4E9F /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7CC3D95632702D52EF1F809A /* Build configuration list for PBXNativeTarget "Dockabye" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5E599B9A32328296481CD7C7 /* Debug */,
+				5BF0E2EE911BAFD1661B75E6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		CB2B6ADA475D99F8A7D58B3E /* Build configuration list for PBXProject "Dockabye" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6DD953E235E82710B8F42687 /* Debug */,
+				DE398F41DAF8E2E249AA4E9F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		E52C801CF661BFF5F6A7D98E /* Build configuration list for PBXNativeTarget "DockabyeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7C8388ECECC925561DD1913B /* Debug */,
+				700294F4E915934364D04413 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F4AF872AF6F92E3896637D7D /* Project object */;
+}

@@ -32,9 +32,13 @@ struct Letter: View {
                 }.labelsHidden().pickerStyle(.radioGroup).font(Type.gill(16)).horizontalRadioGroupLayout()
             }
             Text(bedroom.prefs.style == .hide
-                 ? "The app’s windows are hidden. It keeps running, and nothing is closed or lost."
-                 : "The app is asked to quit, so it can still stop and ask about unsaved work. It’s opened again in the morning.")
-                .font(Type.gill(15)).foregroundStyle(ink.opacity(0.82)).frame(height: 36, alignment: .topLeading)
+                 ? "It keeps running. Nothing is closed or lost."
+                 : "It can still stop and ask about unsaved work. It’s opened again in the morning.")
+                .font(Type.gill(15)).foregroundStyle(ink.opacity(0.82)).frame(height: 36, alignment: .topLeading).padding(.leading, 172)
+            row("Very small hands?") {
+                Toggle("Fill the screen, and let every key tuck somebody in. Hold Escape to get out.", isOn: $bedroom.prefs.littleHands)
+                    .toggleStyle(.checkbox).font(Type.gill(15)).fixedSize(horizontal: false, vertical: true)
+            }
             HStack {
                 Spacer()
                 Button("Start Bedtime", action: begin).buttonStyle(ClothButton()).keyboardShortcut(.defaultAction)
@@ -43,7 +47,7 @@ struct Letter: View {
         .foregroundStyle(ink)
         .environment(\.colorScheme, .light)
         .padding(roomy ? 30 : 22)
-        .frame(width: min(520, size.width - 48))
+        .frame(width: min(600, size.width - 48))
         .background(Paper())
         .rotationEffect(.degrees(-0.6))
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

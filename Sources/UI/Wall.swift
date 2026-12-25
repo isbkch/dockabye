@@ -90,8 +90,9 @@ struct Nursery: View {
                         .offset(x: layout.text.minX, y: layout.text.minY)
                         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86), value: bedroom.page)
                         morning(layout)
+                        reward(layout)
                     } else {
-                        Letter(bedroom: bedroom, size: geo.size) { home.focusRoom() }
+                        Letter(bedroom: bedroom, size: geo.size) { home.focusRoom(); if bedroom.prefs.littleHands { home.setLittleHands(true) } }
                     }
                 } else {
                     NoMetal()
@@ -101,10 +102,31 @@ struct Nursery: View {
             .overlay(alignment: .bottom) { if let t = bedroom.trouble { Trouble(text: t, damaged: bedroom.damagedQuilt, renew: bedroom.startNewQuilt) { bedroom.trouble = nil; home.focusRoom() } } }
         }
         .ignoresSafeArea()
+        .animation(.default, value: bedroom.phase)
         .onChange(of: bedroom.page) { _, page in
             let words: [String] = [page.line, page.second, page.smallPrint].compactMap { $0 }
             NSAccessibility.post(element: NSApp as Any, notification: .announcementRequested,
                                  userInfo: [.announcement: words.joined(separator: " "), .priority: NSAccessibilityPriorityLevel.high.rawValue])
+        }
+    }
+
+    /// Tonight's square, fresh off the needle. Pinned up when the lamp goes out; opens the quilt.
+    @ViewBuilder private func reward(_ layout: BedLayout) -> some View {
+        let side = min(layout.window.height * 0.86, (layout.window.minX - layout.text.minX) * 0.30)
+        if bedroom.phase != .bedtime, let night = bedroom.nights.last {
+            Button { home.showQuilt() } label: {
+                Square(night: night, side: side)
+                    .padding(side * 0.05).background(Thread.muslin)
+                    .overlay(alignment: .top) { Pin().offset(y: -5) }
+                    .shadow(color: .black.opacity(0.45), radius: 7, x: 2, y: 6)
+                    .brightness(bedroom.phase == .lightsOut ? -0.10 : 0).saturation(bedroom.phase == .lightsOut ? 0.85 : 1)
+            }
+            .buttonStyle(.plain)
+            .help("Open the quilt")
+            .accessibilityLabel("Newest square. Opens the quilt.")
+            .rotationEffect(.degrees(2.2), anchor: .top)
+            .position(x: layout.window.minX - side * 0.5 - max(26, layout.size.width * 0.032), y: layout.window.midY)
+            .transition(reduceMotion ? .opacity : .asymmetric(insertion: .scale(scale: 1.5).combined(with: .opacity).animation(.spring(response: 0.42, dampingFraction: 0.62).delay(1.1)), removal: .opacity))
         }
     }
 
@@ -141,6 +163,13 @@ struct ClothButton: ButtonStyle {
             .offset(y: configuration.isPressed ? 1.5 : 0)
             .animation(.spring(response: 0.22, dampingFraction: 0.6), value: configuration.isPressed)
             .contentShape(shape)
+    }
+}
+
+private struct Pin: View {
+    var body: some View {
+        Circle().fill(RadialGradient(colors: [Color(red: 0.95, green: 0.48, blue: 0.38), Color(red: 0.58, green: 0.18, blue: 0.14)], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 0, endRadius: 9))
+            .frame(width: 13, height: 13).shadow(color: .black.opacity(0.4), radius: 2, x: 1, y: 2)
     }
 }
 

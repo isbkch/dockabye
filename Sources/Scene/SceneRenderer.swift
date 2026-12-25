@@ -452,7 +452,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
             var items: [Item] = []
             let cx = bunk.centerX.f, w = bunk.width.f, py = bunk.pillowY.f, fy = bunk.footY.f
             let boardTop = py - 0.88 * s
-            items.append(Item(rect: SIMD4(cx, (boardTop + fy) / 2 - 0.26 * s, w + 0.2 * s, fy - boardTop + 0.52 * s), a: cherry, p: SIMD4(r == 0 ? 1 : 0, 0, 0, 0), k: SIMD4(1, 0, 0, 0)))
+            items.append(Item(rect: SIMD4(cx, (boardTop + fy) / 2 - 0.26 * s, w + 0.3 * s, fy - boardTop + 0.52 * s), a: cherry, p: SIMD4(r == 0 ? 1 : 0, 0, 0, 0), k: SIMD4(1, 0, 0, 0)))
             items.append(Item(rect: SIMD4(cx, (py + 0.10 * s + fy + 0.1 * s) / 2, w - 0.26 * s, fy - py), k: SIMD4(2, Float(r) * 3.7, 0, 0)))
             let range = bodies.isEmpty ? 0..<0 : bunk.first..<(bunk.first + bunk.count)
             for i in range {

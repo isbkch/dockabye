@@ -10,6 +10,9 @@ struct SettingsView: View {
                     .onChange(of: bedroom.prefs.child) { _, n in if n.count > 24 { bedroom.prefs.child = String(n.prefix(24)) } }
             }
             Section {
+                Toggle("Start in Little Hands", isOn: $bedroom.prefs.littleHands)
+            } footer: { Text("Fills the screen, and every key tucks somebody in. Hold Escape to get out. Also in the View menu.") }
+            Section {
                 Picker("When an app is tucked in", selection: $bedroom.prefs.style) { ForEach(TuckStyle.allCases, id: \.self) { Text($0.title).tag($0) } }
                 Picker("When the lamp goes out", selection: $bedroom.prefs.lightsOut) { ForEach(LightsOut.allCases, id: \.self) { Text($0.title).tag($0) } }
             } footer: {

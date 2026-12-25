@@ -87,8 +87,10 @@ final class Home: NSObject, NSWindowDelegate {
             w.setFrameAutosaveName("Bedroom")
             window = w
         }
+        let first = window?.isVisible != true
         window?.makeKeyAndOrderFront(nil)
         focusRoom()
+        if first, bedroom.prefs.seenLetter, bedroom.prefs.littleHands { setLittleHands(true) }
         writeLines()
     }
 

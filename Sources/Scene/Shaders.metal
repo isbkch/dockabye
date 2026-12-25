@@ -127,7 +127,7 @@ static float3 sky(constant Room &u, float2 q, float unit) {     // q: 0..1 in th
     float term = cos(phase * 6.28318);
     float lit = phase < .5 ? smoothstep(term - .06, term + .06, x) : smoothstep(term - .06, term + .06, -x);
     float crater = 1 - .16 * smoothstep(.30, .26, length(md - float2(-.25, .2))) - .12 * smoothstep(.2, .16, length(md - float2(.35, -.3))) - .10 * smoothstep(.16, .12, length(md - float2(.1, .55)));
-    float3 moonC = lin(float3(1, .96, .84)) * crater * 1.15;
+    float3 moonC = lin(float3(1, .96, .84)) * crater * .86;
     float nightness = (1 - u.morning) * (1 - dusk * .35);
     c = mix(c, mix(c * 1.5 + lin(float3(.10, .11, .18)), moonC, lit), disc * nightness);
     c += lin(float3(.75, .80, 1)) * exp(-max(r - 1, 0.0) * 1.9) * .10 * nightness * (.25 + .75 * (1 - abs(phase * 2 - 1)));
@@ -138,7 +138,7 @@ static float3 sky(constant Room &u, float2 q, float unit) {     // q: 0..1 in th
         hc = mix(hc, mix(lin(float3(.55, .74, .56)), lin(float3(.38, .62, .42)), float(k)), u.morning);
         c = mix(c, hc, smoothstep(hy - px * 1.5, hy + px * 1.5, q.y));
     }
-    float2 ho = e - float2(aspect * .27, .815); float house = max(abs(ho.x) - .030, abs(ho.y) - .026); house = min(house, max(abs(ho.x) * .75 + (ho.y + .026) * 1.0 + .0 - 0.0, -(ho.y + .056)));
+    float2 ho = e - float2(aspect * .27, .815); float house = max(abs(ho.x) - .030, abs(ho.y) - .026); house = min(house, max(abs(ho.x) * .75 - (ho.y + .058), ho.y + .022)); house = min(house, max(abs(ho.x - .018) - .005, abs(ho.y + .050) - .014));
     c = mix(c, mix(lin(float3(.05, .06, .13)), lin(float3(.75, .42, .36)), u.morning), smoothstep(px, -px, house) * .9);
     float lamp2 = max(abs(ho.x - .006) - .008, abs(ho.y - .004) - .009);
     c = mix(c, lin(float3(1, .78, .40)) * 1.3, smoothstep(px, -px, lamp2) * (1 - u.morning) * (1 - u.out));
@@ -209,7 +209,7 @@ vertex ItemOut itemVertex(uint v [[vertex_id]], uint i [[instance_id]], constant
 }
 
 static float4 headboard(ItemOut in, constant Room &u) {
-    float s = u.head; float2 e = in.q / s; float2 b = in.hs / s; float2 q = e; float bx = b.x - .10, top = -b.y + .52;     // room above for the arch
+    float s = u.head; float2 e = in.q / s; float2 b = in.hs / s; float2 q = e; float bx = b.x - .15, top = -b.y + .52;     // room above for the arch
     float arch = in.p.x * .30 * exp(-pow(q.x / (bx * .42), 2.0));
     float d = max(max(abs(q.x) - bx + .06, top - arch - q.y), q.y - b.y);
     float post = min(rbox(float2(abs(e.x) - bx, e.y - (top - .10 + b.y) * .5), float2(.075, (b.y - top + .10) * .5), .03), length(float2(abs(e.x) - bx, e.y - top + .19)) - .115);
@@ -257,7 +257,7 @@ static float4 pyjamas(ItemOut in, constant Room &u) {
     float w = .255 + .05 * smoothstep(-.4, .4, q.y); float d = rbox(q - float2(0, .14), float2(w, .54), .22);
     float2 ha = float2(-.41, .00 - .12 * wave), hb = float2(.41, .00 + .12 * wave);
     float2 A1 = bez(q, float2(-.15, -.20), float2(-.36, -.20), ha, .105, .088), A2 = bez(q, float2(.15, -.20), float2(.36, -.20), hb, .105, .088);
-    float arms = min(A1.x, A2.x); d = smin(d, arms, .035);
+    float arms = min(A1.x, A2.x); d = smin(d, arms, .008);
     float hands = min(length(q - ha - float2(-.012, .035)) - .075, length(q - hb - float2(.012, .035)) - .075);
     float gx = clamp(q.x / w, -1.0, 1.0); float3 n = normalize(float3(gx * gx * gx * 1.2, 0, 1));
     float st = smoothstep(-.035, .035, abs(fract(q.y * 6.2) - .5) - .25); float3 linen = lin(float3(.97, .945, .89));
@@ -320,7 +320,10 @@ static float4 face(ItemOut in, constant Room &u, texture2d_array<float> icons) {
         q.x *= side; float sway = in.b.x;
         float2 tip = float2(.55 + sway, -.60 + abs(sway) * .4);
         float2 cn = bez(q, float2(-.02, -.47), float2(.10, -1.00), tip, .325, .045); cn.x = max(cn.x, q.y + .40);
-        float st = smoothstep(-.05, .05, sin(cn.y * 25.5) * .6); float3 c = mix(tint, linen, st);
+        // Stripes fan out from the fold and run on down the tail.
+        float2 fold = float2(.335 + sway * .6, -.505); float2 fv = q - fold; float fa = atan2(fv.y, fv.x); if (fa > 1.2) fa -= 6.28318;
+        float sf = fa * 1.62 + .30; float aa = max(fwidth(fa) * 1.62, 1e-4); if (aa > 1) aa = .05; float st = smoothstep(-aa, aa, abs(fract(sf) - .5) - .25); float3 c = mix(tint, linen, st);
+        c *= .72 + .28 * smoothstep(.0, .16, length(fv));
         float3 n2 = normalize(float3((q.x - .10) * 1.7 * side, (q.y + .60) * 1.7, 1));
         float csh = smoothstep(.07, -.05, cn.x) * .25; o = over(o, pm(float3(0), csh * a * (1 - cov(cn.x * s))));
         o = over(o, pm(c * light(u, float3(in.w, 92), n2) * (1 - .30 * smoothstep(-.10, .0, cn.x)), cov(cn.x * s) * a));
@@ -366,7 +369,7 @@ fragment float4 itemFragment(ItemOut in [[stage_in]], constant Room &u [[buffer(
         case 1: return headboard(in, u);
         case 2: {
             float2 b = in.hs / s; float d = rbox(e, b, .08); float2 f = e * float2(1.1, .8) + in.k.y; float a = fbm(f * 2), bb = fbm(f * 2 + float2(.06, 0)), c = fbm(f * 2 + float2(0, .06));
-            float3 n = normalize(float3((a - bb) * 3.2, (a - c) * 3.2, 1)); float side = smoothstep(.22, .0, b.x - abs(e.x));
+            float3 n = normalize(float3((a - bb) * 1.1, (a - c) * 1.1, 1)); float side = smoothstep(.22, .0, b.x - abs(e.x));
             return pm(lin(float3(.93, .90, .85)) * light(u, float3(in.w, 12), n) * (.88 - .30 * side), cov(d * s));
         }
         case 3: return pillow(in, u);

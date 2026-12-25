@@ -39,3 +39,24 @@ dragging the quilt both ways, saving to a folder without permission, cancelling 
 
 One crash happened in the *test driver* when it confirmed the save panel from code. The app's own save code is tested with a direct path;
 pressing Save by hand is listed in NEEDS_HUMAN.md.
+
+## Round 2
+
+Designer's look at 1600 px, the weakest details first:
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 21 | Nightcap stripes ran straight across the fold and read as a bathing cap | They fan out from the fold and run down the tail | yes |
+| 22 | Left bedpost ball cut flat; window sill touching the right one | More room round the headboard; window moved up | yes |
+| 23 | Moon a flat white disc in dark mode | Exposure lowered, craters visible | yes |
+| 24 | Smeared noise on the sheet behind the sleepers | Creases softened | yes |
+| 25 | Pale wedge between pyjama sleeve and body | Arms blend less into the body | yes |
+| 26 | House on the hill was a blob | Drawn again, with a chimney | yes |
+| 27 | Tonight's square was only mentioned in small print | It is pinned up beside the window when the lamp goes out, and opens the quilt | yes |
+| 28 | Little Hands, the mode a toddler needs, was hidden in a menu | Offered on the letter and in Settings | yes |
+| 29 | Old and new words cross-faded on top of each other | One page leaves before the next arrives | yes, frame by frame |
+| 30 | **Wrong words**: "Nobody's in bed" over a bed full of sleepers when every app was hidden before the letter closed | The first page looks at who is really there; same for a bed where everybody stays up late | yes, test |
+
+Checked and fine in round 2: Reduce Motion, two-finger swipe both ways, rapid clicking (real hidden state matched the bed),
+400 nights on the quilt (about 2.5 % CPU when open), 60 apps in four bunks, unpicking a square and undoing it, Little Hands from the letter and out again,
+the damaged quilt banner, the stay-up list in Settings, 342 random actions in 48 seconds with memory flat at about 290 MB and no crash.

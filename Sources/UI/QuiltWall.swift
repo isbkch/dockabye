@@ -223,7 +223,7 @@ struct QuiltWall: View {
             VStack(alignment: .leading, spacing: 2) {
                 if let h = hovered, let n = nights.first(where: { $0.day == h }) {
                     Text(Square.caption(n)).font(Type.gill(18, .semibold))
-                    Text("First to bed: \(n.patches.first?.name ?? ""). Last: \(n.patches.last?.name ?? "").").font(Type.gill(15)).opacity(0.85)
+                    Text("First to bed: \(n.patches.first?.name ?? ""). Last: \(n.patches.last?.name ?? "").".spaced).font(Type.gill(15)).opacity(0.85)
                 } else if nights.isEmpty {
                     Text("Your first square gets sewn tonight.").font(Type.gill(18, .semibold))
                     Text("Every bedtime adds one, in the colours of whoever you tucked in.").font(Type.gill(15)).opacity(0.85)
@@ -240,13 +240,21 @@ struct QuiltWall: View {
         .padding(.horizontal, 26).frame(height: 78)
     }
 
-    static func save(_ nights: [Night], failed: (String?) -> Void) {
-        guard let png = picture(nights) else { return failed("The picture could not be made.") }
+    static func save(_ nights: [Night], failed: @escaping @MainActor (String?) -> Void) {
         let p = NSSavePanel()
         p.allowedContentTypes = [.png]
         p.nameFieldStringValue = nights.count == 1 ? "Dockabye \(nights[0].day).png" : "Dockabye Quilt.png"
-        guard p.runModal() == .OK, let url = p.url else { return }
-        do { try png.write(to: url); failed(nil) } catch { failed("The picture could not be saved: \(error.localizedDescription)") }
+        func finish(_ r: NSApplication.ModalResponse) {
+            guard r == .OK, let url = p.url else { return }
+            failed(write(nights, to: url))
+        }
+        if let w = NSApp.keyWindow, w.attachedSheet == nil { p.beginSheetModal(for: w) { finish($0) } } else { finish(p.runModal()) }
+    }
+
+    /// Returns what went wrong, if anything did.
+    static func write(_ nights: [Night], to url: URL) -> String? {
+        guard let png = picture(nights) else { return "The picture could not be made." }
+        do { try png.write(to: url); return nil } catch { return "The picture could not be saved: \(error.localizedDescription)" }
     }
 
     /// Drawn straight into 8-bit sRGB so the file looks the same everywhere.

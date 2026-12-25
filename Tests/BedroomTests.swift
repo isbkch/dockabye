@@ -163,6 +163,13 @@ final class BedroomTests: XCTestCase {
         XCTAssertEqual(r.page.line, "Everybody’s asleep.")
     }
 
+    func testQuitAppsKeepTheirPlaceInBed() async {
+        let r = room { $0.style = .quit }
+        r.tuck("a"); await settle()
+        r.tuck("b"); await settle()
+        XCTAssertEqual(room().sleepers.map(\.id), ["a", "b", "c"])
+    }
+
     func testTonightIsSewnOnlyAfterTheLamp() async {
         let r = room()
         XCTAssertFalse(r.tonightIsSewn)
@@ -242,6 +249,20 @@ final class BedroomTests: XCTestCase {
         XCTAssertNotNil(r.trouble)
         r.tuckEverybody(); await settle(); r.pressLamp(); await settle()
         XCTAssertEqual(try String(contentsOf: url, encoding: .utf8), "not json")
+    }
+
+    func testDamagedQuiltIsSetAsideNotDeleted() async throws {
+        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data("{oops".utf8).write(to: url)
+        let r = room()
+        XCTAssertNotNil(r.damagedQuilt)
+        r.startNewQuilt()
+        XCTAssertNil(r.trouble)
+        r.tuckEverybody(); await settle(); r.pressLamp(); await settle()
+        XCTAssertEqual(try NightLog(url: url).load().count, 1)
+        let files = try FileManager.default.contentsOfDirectory(atPath: url.deletingLastPathComponent().path)
+        let old = try XCTUnwrap(files.first { $0.contains("damaged") })
+        XCTAssertEqual(try String(contentsOf: url.deletingLastPathComponent().appendingPathComponent(old), encoding: .utf8), "{oops")
     }
 
     func testEmptyMac() {

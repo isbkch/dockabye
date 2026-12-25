@@ -19,7 +19,9 @@ final class Driver {
         output = URL(fileURLWithPath: p + "/out")
         try? Data().write(to: input)
         try? Data().write(to: output)
-        timer = Timer.scheduledTimer(withTimeInterval: 0.02, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.poll() } }
+        let t = Timer(timeInterval: 0.02, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.poll() } }
+        RunLoop.main.add(t, forMode: .common)
+        timer = t
         say("ready \(home.mainWindow?.windowNumber ?? 0)")
     }
 
@@ -120,6 +122,17 @@ final class Driver {
             if let m = NSApp.mainMenu { dump(m, 0) }
         case "size": home.mainWindow?.setContentSize(NSSize(width: n(1), height: n(2)))
         case "look": NSApp.appearance = w[1] == "light" ? NSAppearance(named: .aqua) : NSAppearance(named: .darkAqua)
+        case "ctx":      // ctx <id> <part of a title>: right-click, choose
+            guard let i = home.bedroom.sleepers.firstIndex(where: { $0.id == w[1] }), let c = home.room.renderer?.layout.headCenter(i), let win = home.room.window,
+                  let e = NSEvent.mouseEvent(with: .rightMouseDown, location: home.room.convert(c, to: nil), modifierFlags: [], timestamp: 0, windowNumber: win.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1),
+                  let m = home.room.menu(for: e) else { say("no context menu"); return }
+            m.items.forEach { say("  ctx: \($0.title) \($0.state == .on ? "✓" : "")") }
+            let part = w.dropFirst(2).joined(separator: " ")
+            if let k = m.items.firstIndex(where: { $0.title.contains(part) }), !part.isEmpty { m.performActionForItem(at: k) }
+        case "cancel":   // closes the save panel; it is never confirmed from here, because where it saves belongs to the user
+            guard let p = NSApp.windows.compactMap({ $0 as? NSSavePanel }).first(where: \.isVisible) else { say("no panel"); return }
+            p.cancel(nil)
+        case "export": say("export: \(QuiltWall.write(home.bedroom.nights, to: URL(fileURLWithPath: rest)) ?? "fine")")
         case "slow": home.room.renderer?.slowness = Float(n(1))
         case "calm": home.room.forceCalm(w[1] == "on")
         case "wait": await wait(Int(n(1)))

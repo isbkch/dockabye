@@ -20,8 +20,12 @@ enum Rhyme {
 
     static func capital(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 
-    static func opening(awake: Int) -> Page {
-        switch awake {
+    static func opening(awake: Int, asleep: Int = 0) -> Page {
+        if awake > 0, asleep > 0 {
+            return Page(line: "There were \(word(awake + asleep)) in the bed,",
+                        second: awake == 1 ? "and the little one said, “I’m not tired!”" : "and \(word(awake)) of them said, “We’re not tired!”")
+        }
+        return switch awake {
         case 0: Page(line: "Nobody’s in bed.", second: "What a good, quiet Mac.")
         case 1: Page(line: "There was one in the bed,", second: "and the little one said, “I’m not tired!”")
         default: Page(line: "There were \(word(awake)) in the bed,", second: "and the little one said, “We’re not tired!”")

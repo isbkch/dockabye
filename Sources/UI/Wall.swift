@@ -98,7 +98,7 @@ struct Nursery: View {
                 }
                 if home.littleHands { EscapeRing(progress: home.escaping, explaining: home.explaining) }
             }
-            .overlay(alignment: .bottom) { if let t = bedroom.trouble { Trouble(text: t) { bedroom.trouble = nil } } }
+            .overlay(alignment: .bottom) { if let t = bedroom.trouble { Trouble(text: t, damaged: bedroom.damagedQuilt, renew: bedroom.startNewQuilt) { bedroom.trouble = nil; home.focusRoom() } } }
         }
         .ignoresSafeArea()
         .onChange(of: bedroom.page) { _, page in
@@ -131,6 +131,7 @@ struct ClothButton: ButtonStyle {
         configuration.label
             .font(Type.gill(17, .semibold))
             .foregroundStyle(prominent ? Color(red: 0.99, green: 0.95, blue: 0.87) : Color(red: 0.20, green: 0.22, blue: 0.30))
+            .lineLimit(1).fixedSize()
             .padding(.horizontal, 20).padding(.vertical, 10)
             .background(shape.fill(prominent ? Color(red: 0.66, green: 0.26, blue: 0.21) : Color(red: 0.89, green: 0.84, blue: 0.74)))
             .overlay(shape.inset(by: 4).stroke(style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [5, 4]))
@@ -145,16 +146,22 @@ struct ClothButton: ButtonStyle {
 
 struct Trouble: View {
     var text: String
+    var damaged: URL?
+    var renew: () -> Void
     var dismiss: () -> Void
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 14) {
-            Text(text).font(Type.gill(15)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
+            Text(text.spaced).font(Type.gill(16)).fixedSize(horizontal: false, vertical: true)
+            if let damaged {
+                Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([damaged]) }.buttonStyle(ClothButton(prominent: false))
+                Button("Start a New Quilt") { renew(); dismiss() }.buttonStyle(ClothButton())
+            }
             Button("OK", action: dismiss).buttonStyle(ClothButton(prominent: false))
         }
         .foregroundStyle(Color(red: 0.20, green: 0.18, blue: 0.20))
         .padding(.leading, 20).padding([.trailing, .vertical], 12)
         .background(RoundedRectangle(cornerRadius: 10).fill(Color(red: 0.96, green: 0.92, blue: 0.83)).shadow(radius: 10, y: 4))
-        .frame(maxWidth: 640)
+        .frame(maxWidth: damaged == nil ? 640 : 860)
         .padding(20)
     }
 }

@@ -108,6 +108,7 @@ static float3 sky(constant Room &u, float2 q, float unit) {     // q: 0..1 in th
         float2 s = float2(fract(.37 + i * .7548777), fract(.11 + i * .5698403) * .60 + .05) + (float2(h21(float2(i, 3.1)), h21(float2(i, 8.7))) - .5) * .05;
         if (abs(s.x - .5) < .07) s.x += s.x < .5 ? -.09 : .09;           // not behind the glazing bars
         if (length((s - float2(.70, .24)) * float2(aspect, 1)) < .19) s = float2(s.x * .5 + .02, s.y + .06);   // or the moon
+        if (abs(s.y - .46) < .05) s.y -= .10;
         s.x *= aspect;
         float tw = .75 + .25 * sin(u.time * (1 + h21(float2(i, 1.9))) + i * 2.4) * (1 - u.calm);
         bool faint = i >= 34;

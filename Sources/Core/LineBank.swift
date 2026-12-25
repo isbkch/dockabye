@@ -1,4 +1,5 @@
 import Foundation
+import NaturalLanguage
 
 /// Hand-written lines, so the book is complete with no model at all.
 /// Every line finishes the sentence "You …".
@@ -187,6 +188,32 @@ enum LineCheck {
         for part in appName.lowercased().split(separator: " ") where part.count > 3 && words.contains(String(part)) { return nil }
         guard words[0].hasSuffix("ed") || irregular.contains(words[0]) else { return nil }
         guard s.allSatisfy({ $0.isLetter || " ,’-".contains($0) }) else { return nil }
+        guard soundsWhole(s) else { return nil }
         return s + "."
     }
+
+    /// Small models drop their articles: "lifted big rock over shoulder". A picture book never does.
+    static func soundsWhole(_ s: String) -> Bool {
+        let text = "You " + s + "."
+        let t = NLTagger(tagSchemes: [.lexicalClass])
+        t.string = text
+        t.setLanguage(.english, range: text.startIndex..<text.endIndex)
+        var words: [(String, NLTag?)] = []
+        t.enumerateTags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass, options: [.omitWhitespace, .omitPunctuation]) { tag, r in
+            words.append((text[r].lowercased(), tag))
+            return true
+        }
+        let small: Set<String> = ["a", "an", "the", "your", "my", "his", "her", "their", "our", "its", "every", "each", "no", "one", "some", "any", "all", "another", "this", "that", "much", "more"]
+        for (i, w) in words.enumerated() where w.1 == .noun && !w.0.hasSuffix("s") && i > 0 {
+            if i + 1 < words.count, words[i + 1].1 == .noun { continue }          // first half of a pair
+            var j = i - 1
+            while j > 0, words[j].1 == .adjective || words[j].1 == .noun || words[j].0.hasSuffix("’s") { if words[j].0.hasSuffix("’s") { break }; j -= 1 }
+            if small.contains(words[j].0) || words[j].0.hasSuffix("’s") || words[j].1 == .number || words[j].1 == .determiner { continue }
+            if uncountable.contains(w.0), words[i - 1].1 != .adjective { continue }
+            return false
+        }
+        return true
+    }
+    private static let uncountable: Set<String> = ["water", "sand", "mud", "soup", "snow", "rain", "music", "paint", "milk", "honey", "bread", "string", "home", "work", "grass", "air",
+        "town", "paper", "time", "clay", "glue", "jam", "tea", "sunshine", "everybody", "everyone", "somebody", "everything", "something", "breakfast", "lunch", "dinner", "tag", "hide", "wool", "butter"]
 }

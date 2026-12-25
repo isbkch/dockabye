@@ -25,6 +25,7 @@ struct Prefs: Codable, Equatable, Sendable {
     /// Remembered so the morning can bring everything back, even after a restart.
     struct Tucked: Codable, Equatable, Sendable {
         var id: String, name: String, path: String, quit: Bool
+        var place: Int?          // where in the bed, so nobody wakes up on the wrong side of it
     }
     var child = ""
     var style = TuckStyle.hide
@@ -77,6 +78,7 @@ final class Bedroom {
     private(set) var countdown: Int?
     /// Set when the quilt could not be read or written; shown to the grown-up.
     var trouble: String?
+    private(set) var damagedQuilt: URL?
     var prefs: Prefs { didSet { if prefs != oldValue { savePrefs(prefs) } } }
 
     @ObservationIgnored let undo = UndoManager()
@@ -119,7 +121,8 @@ final class Bedroom {
     func open() {
         do { nights = try log.load() } catch {
             logReadable = false
-            trouble = "The quilt could not be opened, so tonight’s square won’t be saved. The file is at \(log.url.path)."
+            trouble = "The quilt file is damaged, so tonight’s square can’t be sewn on. It hasn’t been changed."
+            damagedQuilt = log.url
         }
         let remembered = Dictionary(prefs.tucked.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var seen = Set<String>()
@@ -129,9 +132,9 @@ final class Bedroom {
                     line: LineBank.line(bundleID: app.id, category: app.category, evening: evening))
         }
         // Apps we quit last night are still in bed, waiting for morning.
-        for t in prefs.tucked where t.quit && !seen.contains(t.id) {
-            sleepers.append(Sleeper(id: t.id, name: t.name, path: t.path, category: nil, facts: AppFacts(), status: .asleep,
-                                    line: LineBank.line(bundleID: t.id, category: nil, evening: evening), quit: true))
+        for t in prefs.tucked.sorted(by: { ($0.place ?? .max) < ($1.place ?? .max) }) where t.quit && !seen.contains(t.id) {
+            sleepers.insert(Sleeper(id: t.id, name: t.name, path: t.path, category: nil, facts: AppFacts(), status: .asleep,
+                                    line: LineBank.line(bundleID: t.id, category: nil, evening: evening), quit: true), at: min(sleepers.count, max(0, t.place ?? .max)))
         }
         order = asleep.map(\.id)
         prefs.tucked = asleep.map { s in remembered[s.id] ?? Prefs.Tucked(id: s.id, name: s.name, path: s.path, quit: s.quit) }
@@ -140,7 +143,7 @@ final class Bedroom {
         } else {
             prefs.lightsOutAt = nil
             phase = .bedtime
-            page = asleep.isEmpty || !awake.isEmpty ? Rhyme.opening(awake: awake.count) : Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut)
+            page = asleep.isEmpty || !awake.isEmpty ? Rhyme.opening(awake: awake.count, asleep: asleep.count) : Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut)
         }
     }
 
@@ -172,7 +175,7 @@ final class Bedroom {
         order.append(id)
         let s = sleepers[i]
         prefs.tucked.removeAll { $0.id == id }
-        prefs.tucked.append(.init(id: id, name: s.name, path: s.path, quit: s.quit))
+        prefs.tucked.append(.init(id: id, name: s.name, path: s.path, quit: s.quit, place: i))
         page = Rhyme.tucked(name: s.name, line: s.line, left: awake.count, print: SmallPrint.text(s.facts, now: now()))
         undo.registerUndo(withTarget: self) { room in MainActor.assumeIsolated { room.wake(id) } }
         nameUndo("Tucking In \(s.name)")
@@ -369,7 +372,7 @@ final class Bedroom {
     func startBedtime() {
         guard phase == .morning else { return }
         phase = .bedtime
-        page = awake.isEmpty && !asleep.isEmpty ? Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut) : Rhyme.opening(awake: awake.count)
+        page = awake.isEmpty && !asleep.isEmpty ? Rhyme.allAsleep(lateOnes: late.count, sleeps: prefs.lightsOut) : Rhyme.opening(awake: awake.count, asleep: asleep.count)
     }
 
     private func sew() {
@@ -428,7 +431,7 @@ final class Bedroom {
 
     func finishLetter() {
         prefs.seenLetter = true
-        page = Rhyme.opening(awake: awake.count)
+        page = Rhyme.opening(awake: awake.count, asleep: asleep.count)
     }
 
     /// Brings the first-night letter back.
@@ -438,6 +441,20 @@ final class Bedroom {
     }
 
     var tonightIsSewn: Bool { nights.contains { $0.day == evening } }
+
+    /// Puts the damaged file to one side, never away, and begins again.
+    func startNewQuilt() {
+        guard let old = damagedQuilt else { return }
+        let stamp = now().formatted(.iso8601.year().month().day().time(includingFractionalSeconds: false).dateTimeSeparator(.space)).replacingOccurrences(of: ":", with: ".")
+        let aside = old.deletingLastPathComponent().appendingPathComponent("quilt, damaged \(stamp).json")
+        do {
+            try FileManager.default.moveItem(at: old, to: aside)
+            logReadable = true
+            damagedQuilt = nil
+            trouble = nil
+            nights = []
+        } catch { trouble = "The damaged quilt could not be moved: \(error.localizedDescription)" }
+    }
 
     func removeNight(_ day: String) {
         guard logReadable, let gone = nights.first(where: { $0.day == day }) else { return }

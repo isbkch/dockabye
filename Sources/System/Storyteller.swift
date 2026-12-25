@@ -37,7 +37,7 @@ actor Storyteller {
             let s = LanguageModelSession(instructions: """
                 You write one line of a bedtime picture book for a two-year-old. The characters are tired after a long day. \
                 Say what one of them did today: one small, funny, physical thing a toddler can picture and act out. \
-                It should be a playful clue to that character’s real job, and it must make plain sense on its own. \
+                It should be a playful clue to that character’s real job, and it must make plain sense on its own. Write whole, natural English, with every “a” and “the” in its place. \
                 Never mention computers, sleep or beds, and never use the character’s name.
                 Examples:
                 Photos: kept every smile in a box

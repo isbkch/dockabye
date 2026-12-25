@@ -58,6 +58,11 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(LineCheck.clean("ran and ran and ran and ran and ran and ran and ran", appName: "X"))
     }
 
+    func testLinesWithMissingArticlesAreTurnedAway() {
+        for bad in ["lifted big rock over shoulder", "carried heavy bucket of water home", "stacked tall tower"] { XCTAssertNil(LineCheck.clean(bad, appName: "X"), bad) }
+        for good in ["lifted a big rock over your shoulder", "built a tall tower", "carried a bucket of water home", "waved at all the boats", "painted the fence blue"] { XCTAssertNotNil(LineCheck.clean(good, appName: "X"), good) }
+    }
+
     func testEveryHandWrittenLinePassesTheSameSpirit() {
         let all = LineBank.byBundle.values.flatMap { $0 } + LineBank.byCategory.flatMap(\.lines) + LineBank.anyone
         for l in all {

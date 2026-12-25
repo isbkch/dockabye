@@ -1,0 +1,41 @@
+# Issues
+
+Every problem found while testing the running app, and what happened to it.
+"Seen" means I looked at the fixed result in the running app or in a test, not only in the code.
+
+## While building the first complete version
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 1 | Nightcap stripes jagged, fluff looked like square pixels | Curve search now bisects; fluff uses turned noise layers | yes |
+| 2 | Closed eyes disappeared on grey icons, lashes in two colours | Lids take the icon's overall colour, one lash colour chosen for contrast | yes |
+| 3 | Slack quilt bunched into spiky creases while everyone was awake | 62 % of the slack slides down behind the footboard | yes |
+| 4 | Linen near the lamp clipped to lemon yellow | Soft shoulder on brightness that keeps the hue | yes |
+| 5 | Nothing pointed at the lamp once everyone slept | The page turns to the lamp after three seconds and the chain gives a tug | yes |
+| 6 | On-device model lines worse than the hand-written ones | Hand-written bank grew to about 200 lines for 100 apps; the model only writes for apps the bank doesn't know | yes |
+| 7 | Quilt window: flat colour, scrolled content under the title, "tonight" shown after tonight was sewn | Real cloth drawing, a hanging rail, "tomorrow" | yes |
+| 8 | SwiftUI command menus went stale: Undo and Wake Everybody did nothing | Menu bar rebuilt in AppKit, validated at the moment of use | yes |
+| 9 | Morning button covered the last sleeper's nightcap | Moved under the words | yes |
+| 10 | **Crash** with nobody in bed (index out of range) | The empty bed is now a made bed | yes |
+| 11 | After a crash AppKit blocked the launch with a "reopen windows?" question | Opted out of AppKit window restoration; the app keeps its own state | yes |
+| 12 | Pyjama hems stuck out under bunk beds; one-app text squeezed; stars in clumps, or hidden behind the window frame or moon | Geometry fixed, even star spread | yes |
+| 13 | 426 MB of memory | Smoothing target is memoryless now: about 330 MB at the default window size, of which about 200 MB is a fixed graphics driver cost | yes |
+| 14 | A change of mind while an app was still answering was ignored | Remembered and carried out when the app answers | test |
+| 15 | Undo of "Tuck In Everybody" fell apart into single steps, and got renamed | One action, keeps its name | test |
+
+## Round 1
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 16 | Model wrote "lifted big rock over shoulder" | Grammar check for missing articles, clearer instructions, falls back to a hand-written line | test |
+| 17 | Apps that were quit lost their place in bed after a relaunch | Place is remembered | test |
+| 18 | "There were four in the bed" with a fifth asleep in it | "There were five in the bed, and four of them said…" | yes |
+| 19 | Damaged quilt file: raw path on screen, no way forward | Show in Finder, or Start a New Quilt, which sets the damaged file aside and never deletes it | yes, test |
+| 20 | Save panel floated free instead of belonging to its window | Now a sheet | yes |
+
+Checked and fine in round 1: quitting and reopening real apps, a real app that refuses to quit, an app that dies in bed,
+an app that joins, relaunch with apps quit, name field limit, Tab, arrows, Space, Return, Escape, right-click menu, staying up late,
+dragging the quilt both ways, saving to a folder without permission, cancelling the save panel, damaged quilt, settings and lines files.
+
+One crash happened in the *test driver* when it confirmed the save panel from code. The app's own save code is tested with a direct path;
+pressing Save by hand is listed in NEEDS_HUMAN.md.

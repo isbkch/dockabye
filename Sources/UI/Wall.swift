@@ -5,7 +5,8 @@ enum Type {
 }
 
 extension String {
-    /// Gill Sans kerns a space almost away before A, T, V, W, Y and an opening quote; a hair space puts it back.
+    /// Gill Sans Regular kerns a space almost away before A, T, V, W, Y and an opening quote; a hair space puts it back.
+    /// Only for the regular weight: the semibold hardly kerns there, and has no hair space of its own.
     var spaced: String { [" “", " A", " T", " V", " W", " Y"].reduce(self) { $0.replacingOccurrences(of: $1, with: "\u{200A}" + $1) } }
 }
 
@@ -20,7 +21,7 @@ struct WallText: View {
     var body: some View {
         let size = fit
         VStack(alignment: .leading, spacing: size * 0.10) {
-            Text(page.line.spaced)
+            Text(page.line)
                 .font(Type.gill(size, .semibold))
             if let second = page.second {
                 Text(second.spaced).font(Type.gill(size * 0.72))

@@ -14,6 +14,11 @@ settings:
     CODE_SIGN_IDENTITY: "-"
     DEAD_CODE_STRIPPING: YES
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+  configs:
+    Release:   # no debug entries, and so no paths from the Mac that built it
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: debugging
 targets:
   Dockabye:
     type: application

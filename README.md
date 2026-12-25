@@ -6,6 +6,12 @@
 
 ![Half the bed asleep](docs/screenshots/3-half-asleep.png)
 
+## Download
+
+Get **Dockabye.zip** from the [latest release](https://github.com/isbkch/dockabye/releases/latest), unzip it and move Dockabye to Applications. It needs an Apple silicon Mac with macOS 26 or later.
+
+The app is not notarized by Apple, so macOS blocks it the first time. Try to open it once, then go to System Settings > Privacy & Security and choose **Open Anyway**. If you'd rather not, [build it yourself](#building-it).
+
 ## Using it
 
 1. Open Dockabye. The letter on the wall asks who's helping. Press **Start Bedtime**.

@@ -18,7 +18,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         var m = SIMD4<Float>(1, 1, 0, 0)
     }
     private struct Vert { var pos: SIMD3<Float>; var n: SIMD3<Float>; var uv: SIMD2<Float>; var pad = SIMD2<Float>() }
-    private struct Bunk { var origin: SIMD2<Float>; var k: Float; var slot: Float; var first: Float; var count: Float; var foot: Float; var pad: Float = 0 }
+    private struct Bunk { var origin: SIMD2<Float>; var k: Float; var slot: Float; var first: Float; var count: Float; var foot: Float; var over: Float }
     private struct Strip { var a: SIMD4<Float>; var b: SIMD4<Float>; var k: SIMD4<Float> }
 
     /// Everything about one app that moves.
@@ -59,6 +59,7 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
     private let gate = DispatchSemaphore(value: 3)
     private var stareAt: (id: String, until: Float)?
     private var chain: Float = 0, vChain: Float = 0
+    private var beckon: Float = 0
     private var started = false
 
     var pointer: CGPoint?
@@ -334,6 +335,11 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
         ease(&room.morning, morning ? 1 : 0, 1.1)
         ease(&room.evening, evening ? 1 : 0, 3)
         ease(&room.stars, morning ? 0 : Float(min(34, bedroom.asleep.count)), 2.4)
+        // Everyone is down: the lamp's chain gives a little tug now and then, to be noticed.
+        if bedroom.phase == .bedtime, bedroom.everybodyAsleep, !calm {
+            beckon += dt
+            if beckon > 3.4 { beckon = 0; vChain = 5.5 }
+        } else { beckon = 1.2 }
         vChain += (-chain * 210 - vChain * 9) * dt; chain += vChain * dt
         if abs(vChain) > 0.02 { moving = true }
 
@@ -453,16 +459,16 @@ final class SceneRenderer: NSObject, MTKViewDelegate {
             guard r < cloths.count else { continue }
             let c = cloths[r]
             let x0 = Float(bunk.x0)
-            var bk = Bunk(origin: SIMD2(x0, py), k: s / 100, slot: slot / s * 100, first: Float(bunk.first), count: Float(max(1, bunk.count)), foot: Float(BedLayout.quiltUnits(layout.bunks.count)))
+            var bk = Bunk(origin: SIMD2(x0, py), k: s / 100, slot: slot / s * 100, first: Float(bunk.first), count: Float(max(1, bunk.count)), foot: Float(BedLayout.quiltUnits(layout.bunks.count)), over: Self.overhang / Self.slotUnits)
             e.setVertexBuffer(c.vertices[c.written], offset: 0, index: 1)
             e.setVertexBytes(&bk, length: MemoryLayout<Bunk>.stride, index: 2)
+            e.setFragmentBytes(&bk, length: MemoryLayout<Bunk>.stride, index: 2)
             e.setRenderPipelineState(quiltShadowPipe)
             e.drawIndexedPrimitives(type: .triangle, indexCount: c.cloth.cols * 6 * min(4, c.cloth.rows - 1) - 24, indexType: .uint32, indexBuffer: c.indices, indexBufferOffset: 0)
             if let sb = device.makeBuffer(bytes: strips, length: strips.count * MemoryLayout<Strip>.stride) {
                 e.setVertexBuffer(sb, offset: 0, index: 3)
                 e.setFragmentBuffer(sb, offset: 0, index: 3)
             }
-            e.setFragmentBytes(&bk, length: MemoryLayout<Bunk>.stride, index: 2)
             e.setRenderPipelineState(quiltPipe)
             e.drawIndexedPrimitives(type: .triangle, indexCount: c.indexCount, indexType: .uint32, indexBuffer: c.indices, indexBufferOffset: 0)
             draw(e, [Item(rect: SIMD4(cx, fy + 0.09 * s, w + 0.24 * s, 0.58 * s), a: cherry, k: SIMD4(6, 0, 0, 0))])

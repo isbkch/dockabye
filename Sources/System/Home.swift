@@ -135,7 +135,7 @@ final class Home: NSObject, NSWindowDelegate {
         telling = Task { [weak self] in
             await before?.value
             guard let list = self?.bedroom.sleepers else { return }
-            for s in list where s.status == .awake {
+            for s in list where s.status == .awake && !LineBank.knows(s.id) {
                 guard let self, self.bedroom.prefs.usesModel, !self.told.contains(s.id) else { continue }
                 self.told.insert(s.id)
                 if let line = await self.teller.line(id: s.id, name: s.name, category: s.category) { self.bedroom.setLine(line, for: s.id) }

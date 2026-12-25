@@ -23,7 +23,7 @@ struct SettingsView: View {
                     .disabled(!bedroom.prefs.sound)
             }
             Section {
-                Toggle("Write new lines every night", isOn: $bedroom.prefs.usesModel).disabled(!Storyteller.isAvailable)
+                Toggle("Make up lines for apps it doesn’t know", isOn: $bedroom.prefs.usesModel).disabled(!Storyteller.isAvailable)
             } footer: { Text(Storyteller.status) }
             Section("Allowed to stay up late") {
                 if bedroom.prefs.stayUpLate.isEmpty {

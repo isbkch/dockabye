@@ -15,13 +15,15 @@ struct Room {
 };
 struct Item { float4 rect, a, b, p, k, m; };             // k: kind, icon slice, rotation, extra; m: squash
 struct Vert { packed_float3 pos; float pad0; packed_float3 n; float pad1; float2 uv; float2 pad2; };
-struct Bunk { float2 origin; float k; float slot; float first; float count; float foot; float pad; };
+struct Bunk { float2 origin; float k; float slot; float first; float count; float foot; float over; };
 struct Strip { float4 a, b, k; };                      // k: breath, phase, glow, asleep
 
 static float h21(float2 p) { p = fract(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 static float vn(float2 p) { float2 i = floor(p), f = fract(p); f = f * f * (3 - 2 * f);
     return mix(mix(h21(i), h21(i + float2(1, 0)), f.x), mix(h21(i + float2(0, 1)), h21(i + float2(1, 1)), f.x), f.y); }
 static float fbm(float2 p) { return .5 * vn(p) + .25 * vn(p * 2.03 + 7.1) + .125 * vn(p * 4.1 + 3.7) + .0625 * vn(p * 8.3 + 1.3); }
+// Fluff: two turned layers of noise, so no grid shows.
+static float fluff(float2 p) { return .6 * vn(float2(p.x * .8 - p.y * .6, p.x * .6 + p.y * .8) * 17) + .4 * vn(float2(p.x * .35 + p.y * .94, p.x * -.94 + p.y * .35) * 31 + 9); }
 static float rbox(float2 p, float2 b, float r) { float2 q = abs(p) - b + r; return length(max(q, 0)) + min(max(q.x, q.y), 0.0) - r; }
 static float3 lin(float3 c) { return pow(c, 2.2); }
 static float cov(float d) { return clamp(.5 - d / max(fwidth(d), 1e-5), 0.0, 1.0); }
@@ -29,8 +31,13 @@ static float4 over(float4 b, float4 a) { return a + b * (1 - a.a); }
 static float4 pm(float3 c, float a) { return float4(c * a, a); }
 static float smin(float a, float b, float k) { float h = clamp(.5 + .5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1 - h); }
 static float2 bez(float2 pos, float2 A, float2 B, float2 C, float r0, float r1) {
-    float best = 1e9, bt = 0;
-    for (int i = 0; i <= 30; i++) { float t = i / 30.0; float2 q = mix(mix(A, B, t), mix(B, C, t), t); float d = length(pos - q) - mix(r0, r1, t); if (d < best) { best = d; bt = t; } }
+    // Coarse search, then bisect, so stripes that follow the curve stay smooth.
+    float best = 1e9, bt = 0, h = 1.0 / 14;
+    for (int i = 0; i <= 14; i++) { float t = i * h; float2 q = mix(mix(A, B, t), mix(B, C, t), t); float d = length(pos - q) - mix(r0, r1, t); if (d < best) { best = d; bt = t; } }
+    for (int i = 0; i < 9; i++) {
+        h *= .5;
+        for (int k = -1; k <= 1; k += 2) { float t = clamp(bt + k * h, 0.0, 1.0); float2 q = mix(mix(A, B, t), mix(B, C, t), t); float d = length(pos - q) - mix(r0, r1, t); if (d < best) { best = d; bt = t; } }
+    }
     return float2(best, bt);
 }
 
@@ -66,7 +73,9 @@ static float3 light(constant Room &u, float3 pos, float3 n) {
     float3 sunN = normalize(float3(.45, -.45, .75));
     float sd = max(0.0, dot(n, sunN) * .7 + .3);
     float3 day = lin(float3(.80, .85, .92)) * .62 + lin(float3(1, .93, .78)) * sd * sd * (.62 + patch * .75);
-    return mix(warm + moon + amb, day, u.morning);
+    // A soft shoulder on brightness alone, so linen by the lamp goes golden instead of clipping to lemon.
+    float3 all = mix(warm + moon + amb, day, u.morning); float m = max(all.r, max(all.g, all.b));
+    return m > .72 ? all * ((.72 + (1 - exp(-(m - .72) / .55)) * .36) / m) : all;
 }
 
 static float3 wood(float2 p, float3 base) {
@@ -96,7 +105,10 @@ static float3 sky(constant Room &u, float2 q, float unit) {     // q: 0..1 in th
     float px = 1 / (u.window.w * unit);
     // One star for every app that is asleep, and a few faint ones for company.
     for (int i = 0; i < 46; i++) {
-        float2 s = float2(h21(float2(i, 3.1)), h21(float2(i, 8.7)) * .62 + .03); s.x *= aspect;
+        float2 s = float2(h21(float2(i, 3.1)), h21(float2(i, 8.7)) * .62 + .03);
+        if (abs(s.x - .5) < .07) s.x += s.x < .5 ? -.09 : .09;           // not behind the glazing bars
+        if (length((s - float2(.70, .24)) * float2(aspect, 1)) < .19) s = float2(s.x * .5 + .02, s.y + .06);   // or the moon
+        s.x *= aspect;
         float tw = .75 + .25 * sin(u.time * (1 + h21(float2(i, 1.9))) + i * 2.4) * (1 - u.calm);
         bool faint = i >= 34;
         float on = faint ? .28 * (1 - dusk) : clamp(u.stars - i, 0.0, 1.0);
@@ -271,29 +283,30 @@ static float4 face(ItemOut in, constant Room &u, texture2d_array<float> icons) {
     float3 torch = lin(float3(1, .80, .46)) * glow * smoothstep(-.55, .45, e.y) * 1.5; L += torch;
     o = over(o, float4(tx.rgb * (L * .82 + .035), tx.a));
 
+    // Eyelids are the icon's own colour, a shade paler, so they read on any icon.
+    float4 whole = icons.sample(sm, float2(.5), slice, level(8)); float3 skin = mix(whole.rgb / max(whole.a, .05), float3(.80, .72, .66), .20);
+    bool paleLid = dot(skin, float3(.3, .6, .1)) > .085; float3 lash = paleLid ? float3(.025, .018, .035) : float3(.80, .74, .66) * (L * .7 + .1);
     for (int k = -1; k <= 1; k += 2) {
         float2 c = float2(.185 * k, -.03); float2 q = e - c; float r = .135; float2 qe = q * float2(1, .92); float d = length(qe) - r; float open = in.p.x;
-        float3 skin = icons.sample(sm, c * .84 + .5 + q * .25, slice, level(5.2)).rgb;
         o = over(o, pm(float3(0), smoothstep(.045, -.03, length(qe - float2(0, .013)) - r) * .34));
         float3 w = lin(float3(.985, .98, .96)) * (L * .74 + .10) * (1 - .22 * smoothstep(.02, -.13, q.y));
         float2 look = in.p.zw * .052; float pr = .079; float pd = length(q - look) - pr;
         w = mix(w, float3(.022, .016, .035), cov(pd * s));
         w = mix(w, float3(1) * (L * .4 + .55), cov((length(q - look - float2(-.027, -.030)) - .023) * s));
         w = mix(w, float3(.6) * (L * .4 + .3), cov((length(q - look - float2(.026, .028)) - .010) * s));
-        float lidY = mix(r * .52, -r * 1.12, open); float bow = mix(.055, -.045, smoothstep(.15, .7, open)); float curve = lidY + bow * (1 - pow(q.x / r, 2.0));
-        float lid = cov((q.y - curve) * s); float3 lc = (skin * .86 + .035) * L * (1 - .20 * smoothstep(-.02, -.13, q.y));
+        float lidY = mix(r * .12, -r * 1.12, open); float bow = mix(.055, -.045, smoothstep(.15, .7, open)); float curve = lidY + bow * (1 - pow(q.x / r, 2.0));
+        float lid = cov((q.y - curve) * s); float3 lidN = normalize(float3(q / r * .8, 1)); float3 lc = (skin * .92 + .02) * (light(u, float3(in.w, 80), lidN) + torch);
         float3 cc = mix(w, lc, lid);
         // Fully shut: the ball becomes a lid and only the lash line is left.
         float shut = 1 - smoothstep(.0, .22, open); cc = mix(cc, lc, shut);
-        float ink = dot(skin, float3(.3, .6, .1)) > .10 ? 1.0 : 0.0; float3 lash = mix(float3(.80, .74, .66) * (L * .7 + .1), float3(.025, .018, .035), ink);
-        float line = cov((abs(q.y - curve) - .0115) * s) * smoothstep(r * 1.02, r * .86, length(qe)); cc = mix(cc, lash, line * (1 - smoothstep(.93, 1.0, open)));
+        float line = cov((abs(q.y - curve) - mix(.0165, .0115, open)) * s) * smoothstep(r * .97, r * .80, length(qe)); cc = mix(cc, lash, line * (1 - smoothstep(.93, 1.0, open)));
         o = over(o, pm(cc, cov(d * s)));
         if (shut > .01) for (int j = -1; j <= 1; j++) {   // lashes
-            float2 b0 = float2(j * .058, lidY + bow * (1 - pow(j * .058 / r, 2.0))); float2 b1 = b0 + float2(j * .020 + k * .006, .036); float2 pa = q - b0, ba = b1 - b0; float ld = length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - .0075;
-            o = over(o, pm(lash, cov(ld * s) * shut));
+            float2 b0 = float2(j * .058, lidY + bow * (1 - pow(j * .058 / r, 2.0))); float2 b1 = b0 + float2(j * .018, .034); float2 pa = q - b0, ba = b1 - b0; float ld = length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - .0085;
+            o = over(o, pm(lash, cov(ld * s) * shut * cov(d * s)));
         }
     }
-    float blush = smoothstep(.10, .0, length((float2(abs(e.x) - .315, e.y - .125)) * float2(1, 1.35))); o.rgb = mix(o.rgb, lin(float3(.95, .45, .42)) * L * o.a, blush * .38 * tx.a * (.55 + .45 * t));
+    float blush = smoothstep(.10, .0, length((float2(abs(e.x) - .325, e.y - .145)) * float2(1, 1.35))); o.rgb = mix(o.rgb, lin(float3(.95, .45, .42)) * L * o.a, blush * .38 * tx.a * (.55 + .45 * t));
     // Mouth: a yawn, or a tiny sleeping "o".
     float yw = sin(clamp(in.p.y, 0.0, 1.0) * 3.14159); if (yw > .02) {
         float2 m = e - float2(0, .225); float2 r = float2(.048 + .062 * yw, .012 + .118 * yw); float md = (length(m / r) - 1) * min(r.x, r.y);
@@ -310,12 +323,12 @@ static float4 face(ItemOut in, constant Room &u, texture2d_array<float> icons) {
         float3 n2 = normalize(float3((q.x - .10) * 1.7 * side, (q.y + .60) * 1.7, 1));
         float csh = smoothstep(.07, -.05, cn.x) * .25; o = over(o, pm(float3(0), csh * a * (1 - cov(cn.x * s))));
         o = over(o, pm(c * light(u, float3(in.w, 92), n2) * (1 - .30 * smoothstep(-.10, .0, cn.x)), cov(cn.x * s) * a));
-        float fuzz = (vn(q * 34) - .5) * .022 + (vn(q * 80) - .5) * .012;
+        float fz = fluff(q); float fuzz = (fz - .5) * .045; float2 fg = float2(fluff(q + float2(.012, 0)) - fz, fluff(q + float2(0, .012)) - fz) * -4.5;
         float bd = rbox(q - float2(0, -.425), float2(.405, .078), .078) + fuzz;
         o = over(o, pm(float3(0), smoothstep(.055, -.02, rbox(q - float2(0, -.395), float2(.39, .078), .078)) * .32 * a * tx.a));
-        float3 n3 = normalize(float3((vn(q * 30) - .5) * .7, (q.y + .425) * 9 + (vn(q * 30 + 5) - .5) * .7, 1));
+        float3 n3 = normalize(float3(fg.x, (q.y + .425) * 9 + fg.y, 1));
         o = over(o, pm(linen * light(u, float3(in.w, 96), n3), cov(bd * s) * a));
-        float2 pc = tip + float2(.015, .045); float pd = length(q - pc) - .098 + fuzz * 1.4; float3 n4 = normalize(float3((q.x - pc.x) * 9 * side + (vn(q * 30) - .5) * .7, (q.y - pc.y) * 9 + (vn(q * 30 + 5) - .5) * .7, 1));
+        float2 pc = tip + float2(.015, .045); float pd = length(q - pc) - .098 + fuzz * 1.2; float3 n4 = normalize(float3((q.x - pc.x) * 9 * side + fg.x, (q.y - pc.y) * 9 + fg.y, 1));
         o = over(o, pm(linen * light(u, float3(in.w, 104), n4), cov(pd * s) * a));
     }
     return o * alpha;
@@ -388,11 +401,12 @@ vertex QuiltOut quiltVertex(uint i [[vertex_id]], constant Room &u [[buffer(0)]]
     QuiltOut o; o.w = float3(b.origin + p.xy * b.k, p.z * b.k); o.n = n; o.uv = v[i].uv; o.pos = ndc(u, float2(o.w.x, o.w.y - o.w.z * .30)); return o;
 }
 vertex QuiltOut quiltShadowVertex(uint i [[vertex_id]], constant Room &u [[buffer(0)]], const device Vert *v [[buffer(1)]], constant Bunk &b [[buffer(2)]]) {
-    float3 p = v[i].pos; QuiltOut o; o.w = float3(b.origin + p.xy * b.k, 0); o.n = float3(0, 0, 1); o.uv = v[i].uv; o.pos = ndc(u, o.w.xy + float2(.02, -.105) * 100 * b.k); return o;
+    float3 p = v[i].pos; QuiltOut o; o.w = float3(b.origin + p.xy * b.k, 0); o.w.z = 0; o.n = float3(0, 0, 1); o.uv = v[i].uv; o.pos = ndc(u, o.w.xy + float2(.02, -.105) * 100 * b.k); return o;
 }
-fragment float4 quiltShadowFragment(QuiltOut in [[stage_in]]) { return pm(float3(.012, .008, .03), smoothstep(.0, .11, in.uv.y) * .42); }
+fragment float4 quiltShadowFragment(QuiltOut in [[stage_in]], constant Bunk &b [[buffer(2)]]) { if (in.w.y > b.origin.y + (b.foot + .12) * 100 * b.k) discard_fragment(); return pm(float3(.012, .008, .03), smoothstep(.0, .11, in.uv.y) * .42); }
 
 fragment float4 quiltFragment(QuiltOut in [[stage_in]], constant Room &u [[buffer(0)]], constant Bunk &b [[buffer(2)]], constant Strip *strips [[buffer(3)]]) {
+    if (in.w.y > b.origin.y + (b.foot + .15) * 100 * b.k) discard_fragment();   // slack slides down behind the footboard
     float2 uv = in.uv; float3 n = normalize(in.n); if (n.z < 0) n = -n;
     float3 linen = lin(float3(.95, .92, .86)); constexpr float hem = .20; float2 g = 0; float3 c;
     float px = max(fwidth(uv.x), 1e-5); float detail = clamp(.006 / px, 0.0, 1.0);
@@ -416,6 +430,11 @@ fragment float4 quiltFragment(QuiltOut in [[stage_in]], constant Room &u [[buffe
         float a2 = smoothstep(.013 + ap, .008, st.y) * step(.075, dd.x) * smoothstep(.36, .42, abs(fract(f.x * 10) - .5) * 2);
         c = mix(c, linen * 1.05, max(a1, a2) * .75 * detail);
     }
+    // Bound edges at either side, turned over so the quilt ends instead of being cut.
+    float end = min(uv.x + b.over, b.count + b.over - uv.x); float dir = uv.x < b.count * .5 ? -1.0 : 1.0; float binding = smoothstep(.052, .046, end);
+    float2 corner = float2(.07 - min(end, .07), .07 - min(uv.y, .07)); if (length(corner) > .07) discard_fragment();
+    if (uv.y >= hem) c = mix(c, strips[at].a.rgb * .80, binding);
+    g.x += dir * (binding * (1 - end / .026) * -1.2 + smoothstep(.12, .0, end) * 1.6); c *= 1 - .35 * smoothstep(.012, .0, abs(end - .052));
     float3 nn = normalize(float3(n.xy + g * .42 + weave * .8, n.z)); float3 L = light(u, float3(in.w.xy, in.w.z + 20), nn);
     float ao = mix(.58, 1.0, smoothstep(.25, .95, n.z)); float sheen = pow(1 - clamp(nn.z, 0.0, 1.0), 3.0) * .22;
     float3 col3 = c * (1 + weave) * L * ao + sheen * L * linen * .4;

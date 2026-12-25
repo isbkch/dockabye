@@ -10,6 +10,9 @@ final class Cloth {
     let x0: Float
     let foot: Float
     let restHeight: Float
+    let chin: Float
+    /// How much of the slack slides down behind the footboard instead of bunching up.
+    static let slide: Float = 0.62
     /// Rows in the turned-down linen hem; kept flat so the fold always looks ironed.
     let hemRows: Int
     private(set) var position: [SIMD3<Float>]
@@ -22,6 +25,7 @@ final class Cloth {
     init(x0: Float, width: Float, chin: Float, foot: Float, columns: Int, hem: Float) {
         self.x0 = x0
         self.foot = foot
+        self.chin = chin
         cols = max(4, columns)
         dx = width / Float(cols - 1)
         restHeight = (foot - chin) * 1.015
@@ -58,7 +62,7 @@ final class Cloth {
     /// One 1/120 s step. `hem` gives the y of the quilt's edge for every column;
     /// `ground` is the height of whoever is lying underneath.
     func step(hem: [Float], ground: (Float, Float) -> Float) {
-        let n = rows * cols, cols = cols, rows = rows, foot = foot, x0 = x0, dx = dx, dy = dy, hemRows = hemRows
+        let n = rows * cols, cols = cols, rows = rows, foot = foot, x0 = x0, dx = dx, dy = dy, hemRows = hemRows, chin = chin
         var moved: Float = 0
         position.withUnsafeMutableBufferPointer { p in
             previous.withUnsafeMutableBufferPointer { q in
@@ -88,7 +92,7 @@ final class Cloth {
                                 q[i] = p[i]
                             }
                             let b = (rows - 1) * cols + c
-                            p[b] = SIMD3(x, foot, ground(x, foot) + 4)
+                            p[b] = SIMD3(x, foot + max(0, hem[c] - chin) * Self.slide, ground(x, foot) + 4)
                             q[b] = p[b]
                         }
                     }

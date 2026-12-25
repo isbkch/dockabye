@@ -8,8 +8,8 @@ struct RGB: Codable, Equatable, Hashable, Sendable {
 }
 
 /// One finished bedtime, kept as one square of the quilt.
-struct Night: Codable, Equatable, Identifiable, Sendable {
-    struct Patch: Codable, Equatable, Sendable {
+struct Night: Codable, Equatable, Hashable, Identifiable, Sendable {
+    struct Patch: Codable, Equatable, Hashable, Sendable {
         var name: String
         var color: RGB
         var second: RGB

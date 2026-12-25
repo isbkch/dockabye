@@ -4,6 +4,11 @@ enum Type {
     static func gill(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { .custom("Gill Sans", fixedSize: size).weight(weight) }
 }
 
+extension String {
+    /// Gill Sans kerns a space almost away before W, T, Y and an opening quote; a hair space puts it back.
+    var spaced: String { [" W", " “W", " T", " Y", " V"].reduce(self) { $0.replacingOccurrences(of: $1, with: "\u{200A}" + $1) } }
+}
+
 /// The words on the wall. Big for the child, small print for the grown-up.
 struct WallText: View {
     var page: Page
@@ -14,13 +19,13 @@ struct WallText: View {
     var body: some View {
         let size = fit
         VStack(alignment: .leading, spacing: size * 0.10) {
-            Text(page.line)
+            Text(page.line.spaced)
                 .font(Type.gill(size, .semibold))
             if let second = page.second {
-                Text(second).font(Type.gill(size * 0.72))
+                Text(second.spaced).font(Type.gill(size * 0.72))
             }
             if let small = page.smallPrint, !small.isEmpty {
-                Text(small)
+                Text(small.spaced)
                     .font(Type.gill(max(13, size * 0.32)))
                     .opacity(bright ? 0.88 : 0.86)
                     .padding(.top, size * 0.14)

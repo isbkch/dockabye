@@ -21,10 +21,10 @@ actor Storyteller {
     static var isAvailable: Bool { SystemLanguageModel.default.isAvailable }
     static var status: String {
         switch SystemLanguageModel.default.availability {
-        case .available: "Written on this Mac, by the model built into macOS. Nothing is sent anywhere."
-        case .unavailable(.appleIntelligenceNotEnabled): "Apple Intelligence is off, so Dockabye is using its own hand-written lines."
+        case .available: "Dockabye has its own lines for well-known apps. For the rest, the model built into macOS writes one on this Mac. Nothing is sent anywhere."
+        case .unavailable(.appleIntelligenceNotEnabled): "Apple Intelligence is off, so apps Dockabye doesn’t know get one of its hand-written lines."
         case .unavailable(.modelNotReady): "The built-in model is still downloading. Hand-written lines until then."
-        case .unavailable: "This Mac can’t run the built-in model, so Dockabye is using its own hand-written lines."
+        case .unavailable: "This Mac can’t run the built-in model, so apps Dockabye doesn’t know get one of its hand-written lines."
         }
     }
 
@@ -36,13 +36,17 @@ actor Storyteller {
             if Task.isCancelled { return nil }
             let s = LanguageModelSession(instructions: """
                 You write one line of a bedtime picture book for a two-year-old. The characters are tired after a long day. \
-                Say what one of them did today as a small, warm, physical picture a toddler can see: animals, blocks, doors, boxes, letters, songs, mud, buckets, puddles. \
-                The picture should be a playful clue to that character’s real job. Never mention computers, sleep or beds, and never use the character’s name.
+                Say what one of them did today: one small, funny, physical thing a toddler can picture and act out. \
+                It should be a playful clue to that character’s real job, and it must make plain sense on its own. \
+                Never mention computers, sleep or beds, and never use the character’s name.
                 Examples:
                 Photos: kept every smile in a box
                 Maps: knew the way to grandma’s house
                 Notes: remembered the milk and the bananas
                 Preview: held the pictures very, very still
+                Weather: told the rain to stop, but it didn’t
+                Slack: knocked on everybody’s door
+                Figma: drew a very good square
                 """)
             let avoid = old.suffix(3).map { "“\($0)”" }.joined(separator: ", ")
             let prompt = "Character: \(name)" + (topic.map { " (\($0))" } ?? "") + (avoid.isEmpty ? "" : "\nWrite something different from: \(avoid)")

@@ -182,7 +182,19 @@ final class Bedroom {
                 forget(id)
                 if phase == .bedtime { page = Rhyme.refused(name: s.name) }
                 onMoment?(.refused(id))
+            } else if everybodyAsleep {
+                turnToLamp()
             }
+        }
+    }
+
+    /// Once the last line has been read, the page turns to the lamp.
+    private func turnToLamp() {
+        let reading = page
+        Task { [weak self] in
+            await self?.pause(3)
+            guard let self, self.page == reading, self.phase == .bedtime, self.everybodyAsleep else { return }
+            self.page = Rhyme.allAsleep(lateOnes: self.late.count, sleeps: self.prefs.lightsOut)
         }
     }
 
@@ -410,6 +422,8 @@ final class Bedroom {
         if phase == .lightsOut { lampOn() }
         prefs.seenLetter = false
     }
+
+    var tonightIsSewn: Bool { nights.contains { $0.day == evening } }
 
     func removeNight(_ day: String) {
         guard logReadable, let gone = nights.first(where: { $0.day == day }) else { return }

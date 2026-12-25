@@ -12,58 +12,88 @@ enum Thread {
 struct Square: View {
     var night: Night
     var side: CGFloat
+    @Environment(\.displayScale) private var scale
     var body: some View {
-        Canvas { c, size in Self.draw(night, in: CGRect(origin: .zero, size: size), c) }
-            .frame(width: side, height: side)
+        Image(decorative: Self.art(night, pixels: Int((side * scale).rounded())), scale: scale)
+            .accessibilityHidden(false)
             .accessibilityElement()
             .accessibilityLabel(Self.caption(night))
     }
 
+    /// Finished squares, so a year of them scrolls without redrawing a stitch.
+    @MainActor private static var drawer: [String: CGImage] = [:]
+    @MainActor static func art(_ night: Night, pixels: Int) -> CGImage {
+        let px = max(8, pixels), key = "\(night.hashValue)|\(px)"
+        if let i = drawer[key] { return i }
+        if drawer.count > 1200 { drawer.removeAll() }
+        let i = Cotton.paint(CGSize(width: px, height: px)) { c in draw(night, in: CGRect(x: 0, y: 0, width: px, height: px), c) }!
+        drawer[key] = i
+        return i
+    }
+
     static func draw(_ night: Night, in r: CGRect, _ c: GraphicsContext) {
         var c = c
-        // Alternate nights are turned a quarter, the way real log cabins are set.
+        // Each night is turned a quarter from the one before, the way real log cabins are set.
         let turn = Double(night.day.suffix(2)).map { Int($0) % 4 } ?? 0
         c.translateBy(x: r.midX, y: r.midY)
         c.rotate(by: .degrees(Double(turn) * 90))
         c.translateBy(x: -r.width / 2, y: -r.height / 2)
-        let side = r.width, strips = LogCabin.strips(count: night.patches.count, in: side)
-        for s in strips {
-            let p = night.patches[s.patch], q = s.rect, light = s.patch % 4 >= 2
-            c.fill(Path(q), with: .color(light ? mix(p.second, 0.35) : p.color.color))
-            weave(c, q, kind: (s.patch + turn) % 4, thread: light ? p.color.color : mix(p.second, 0.5), side: side)
-            // Puff: the light catches one edge, the seam swallows the other.
-            let e = max(0.8, side * 0.012)
-            c.fill(Path { $0.addRect(q); $0.addRect(q.insetBy(dx: e, dy: e)) }, with: .color(.black.opacity(0.17)), style: FillStyle(eoFill: true))
-            if min(q.width, q.height) > 7 {
-                c.stroke(Path(q.insetBy(dx: e * 2.2, dy: e * 2.2)), with: .color(Thread.muslin.opacity(0.75)), style: StrokeStyle(lineWidth: max(0.6, side * 0.006), lineCap: .round, dash: [side * 0.022, side * 0.016]))
+        let side = r.width, thread = max(0.8, side * 0.0075)
+        for s in LogCabin.strips(count: night.patches.count, in: side) {
+            let p = night.patches[s.patch], q = s.rect, pale = s.patch % 4 >= 2
+            let ground = pale ? mix(p.second, 0.45) : mix(p.color, 0.04), figure = pale ? p.color : mix(p.second, 0.55)
+            c.fill(Path(q), with: .color(ground.color))
+            print(c, q, kind: (s.patch * 3 + turn) % 5, thread: figure.color, side: side)
+            c.fill(Path(q), with: .tiledImage(Image(decorative: Cotton.weave, scale: 1), scale: max(0.5, side / 420)))
+            // Wadding: the middle swells toward the light, the seams sink. The light is always top left of the wall, whichever way the block is turned.
+            let d = min(min(q.width, q.height) * 0.42, side * 0.075), lit = [(0.0, -1.0), (-1, 0), (0, 1), (1, 0)]
+            for (e, dir) in [(CGPoint(x: q.midX, y: q.minY), 0), (CGPoint(x: q.minX, y: q.midY), 1), (CGPoint(x: q.midX, y: q.maxY), 2), (CGPoint(x: q.maxX, y: q.midY), 3)] {
+                let v = lit[(dir - turn + 4) % 4], shade = v.0 + v.1      // -1 faces the light, 1 faces away
+                let inward = CGPoint(x: e.x - lit[dir].0 * d, y: e.y - lit[dir].1 * d)
+                let tone: Color = shade < 0 ? .white.opacity(0.20) : .black.opacity(0.26)
+                c.fill(Path(q), with: .linearGradient(Gradient(stops: [.init(color: .black.opacity(0.30), location: 0), .init(color: tone, location: 0.18), .init(color: tone.opacity(0), location: 1)]), startPoint: e, endPoint: inward))
+            }
+            c.stroke(Path(q), with: .color(.black.opacity(0.30)), lineWidth: max(0.5, side * 0.004))
+            let inset = side * 0.026
+            if min(q.width, q.height) > inset * 2.6, side > 60 {
+                let sew = ground.luminance > 0.55 ? mixBlack(figure.luminance < ground.luminance ? figure : p.color, 0.15).color.opacity(0.80) : Thread.muslin.opacity(0.88)
+                let line = StrokeStyle(lineWidth: thread, lineCap: .round, dash: [side * 0.024, side * 0.019])
+                c.stroke(Path(q.insetBy(dx: inset, dy: inset).offsetBy(dx: 0, dy: thread * 0.7)), with: .color(.black.opacity(0.22)), style: line)
+                c.stroke(Path(q.insetBy(dx: inset, dy: inset)), with: .color(sew), style: line)
             }
         }
-        if let first = strips.first, strips.count > 1 { c.stroke(Path(first.rect), with: .color(.black.opacity(0.2)), lineWidth: 0.7) }
     }
 
-    private static func mix(_ c: RGB, _ k: Double) -> Color {
-        Color(.sRGB, red: Double(c.r) * (1 - k) + 0.93 * k, green: Double(c.g) * (1 - k) + 0.895 * k, blue: Double(c.b) * (1 - k) + 0.825 * k)
-    }
+    private static func mix(_ c: RGB, _ k: Float) -> RGB { RGB(c.r * (1 - k) + 0.93 * k, c.g * (1 - k) + 0.895 * k, c.b * (1 - k) + 0.825 * k) }
+    private static func mixBlack(_ c: RGB, _ k: Float) -> RGB { RGB(c.r * (1 - k), c.g * (1 - k), c.b * (1 - k)) }
 
-    private static func weave(_ c: GraphicsContext, _ r: CGRect, kind: Int, thread: Color, side: CGFloat) {
-        guard kind != 0, side > 40 else { return }
+    /// Old-fashioned shirt and dress prints.
+    private static func print(_ c: GraphicsContext, _ r: CGRect, kind: Int, thread: Color, side: CGFloat) {
+        guard kind != 0, side > 36 else { return }
         var c = c
         c.clip(to: Path(r))
-        let g = side * 0.045
+        let g = side * 0.05
         var p = Path()
         switch kind {
-        case 1:
+        case 1, 4:
             var row = 0
             for y in stride(from: r.minY + g / 2, to: r.maxY, by: g) {
-                for x in stride(from: r.minX + (row % 2 == 0 ? g / 2 : g), to: r.maxX, by: g) { p.addEllipse(in: CGRect(x: x - g * 0.16, y: y - g * 0.16, width: g * 0.32, height: g * 0.32)) }
+                for x in stride(from: r.minX + (row % 2 == 0 ? g / 2 : g), to: r.maxX, by: g) {
+                    if kind == 1 { p.addEllipse(in: CGRect(x: x - g * 0.17, y: y - g * 0.17, width: g * 0.34, height: g * 0.34)) } else {
+                        p.move(to: CGPoint(x: x, y: y - g * 0.2)); p.addLine(to: CGPoint(x: x + g * 0.2, y: y)); p.addLine(to: CGPoint(x: x, y: y + g * 0.2)); p.addLine(to: CGPoint(x: x - g * 0.2, y: y)); p.closeSubpath()
+                    }
+                }
                 row += 1
             }
-        case 2: for x in stride(from: r.minX, to: r.maxX, by: g) { p.addRect(CGRect(x: x, y: r.minY, width: g * 0.4, height: r.height)) }
+        case 2: for x in stride(from: r.minX, to: r.maxX, by: g) { p.addRect(CGRect(x: x, y: r.minY, width: g * 0.42, height: r.height)) }
         default:
-            for x in stride(from: r.minX, to: r.maxX, by: g) { p.addRect(CGRect(x: x, y: r.minY, width: g * 0.5, height: r.height)) }
-            for y in stride(from: r.minY, to: r.maxY, by: g) { p.addRect(CGRect(x: r.minX, y: y, width: r.width, height: g * 0.5)) }
+            var a = Path(), b = Path()
+            for x in stride(from: r.minX, to: r.maxX, by: g * 1.2) { a.addRect(CGRect(x: x, y: r.minY, width: g * 0.6, height: r.height)) }
+            for y in stride(from: r.minY, to: r.maxY, by: g * 1.2) { b.addRect(CGRect(x: r.minX, y: y, width: r.width, height: g * 0.6)) }
+            c.fill(a, with: .color(thread.opacity(0.34)))
+            c.fill(b, with: .color(thread.opacity(0.34)))
         }
-        c.fill(p, with: .color(thread.opacity(kind == 3 ? 0.24 : 0.42)))
+        c.fill(p, with: .color(thread.opacity(0.62)))
     }
 
     static func date(_ night: Night) -> Date {
@@ -79,6 +109,33 @@ struct Square: View {
     }
 }
 
+/// Cloth, as pixels.
+enum Cotton {
+    /// Draws straight into 8-bit sRGB, so files and screen agree.
+    @MainActor static func paint(_ size: CGSize, _ draw: @escaping (GraphicsContext) -> Void) -> CGImage? {
+        guard let ctx = CGContext(data: nil, width: Int(size.width), height: Int(size.height), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        ImageRenderer(content: Canvas { c, _ in draw(c) }.frame(width: size.width, height: size.height)).render { _, into in into(ctx) }
+        return ctx.makeImage()
+    }
+
+    /// A tile of plain weave: only shadow, laid over every fabric.
+    static let weave: CGImage = {
+        let n = 128
+        var px = [UInt8](repeating: 0, count: n * n * 4), seed: UInt64 = 0x9E37_79B9_7F4A_7C15
+        func noise() -> Double { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; return Double(seed % 1000) / 1000 }
+        let warp = (0..<n).map { _ in noise() }, weft = (0..<n).map { _ in noise() }
+        for y in 0..<n {
+            for x in 0..<n {
+                let over = (x / 2 + y / 2) % 2 == 0
+                let v = 0.93 + (over ? 0.05 : -0.02) + (warp[x / 2 * 2] - 0.5) * 0.07 + (weft[y / 2 * 2] - 0.5) * 0.07 + (noise() - 0.5) * 0.05
+                px[(y * n + x) * 4 + 3] = UInt8(max(0, min(1, 1.02 - v)) * 255)
+            }
+        }
+        let c = CGContext(data: &px, width: n, height: n, bitsPerComponent: 8, bytesPerRow: n * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        return c.makeImage()!
+    }()
+}
+
 /// Every night so far, sewn together. New squares go in reading order; the rest is blank muslin, waiting.
 struct QuiltWall: View {
     @Bindable var bedroom: Bedroom
@@ -90,20 +147,24 @@ struct QuiltWall: View {
         GeometryReader { geo in
             let nights = bedroom.nights
             let columns = nights.count <= 9 ? 4 : nights.count <= 30 ? 6 : 7
-            let side = min(168, (geo.size.width - 96) / CGFloat(columns))
             let rows = max(nights.count <= 9 ? 3 : 4, (nights.count + columns) / columns)
+            // A young quilt fits the window whole; an old one scrolls.
+            let wide = (geo.size.width - 64) / (CGFloat(columns) + 0.28), tall = (geo.size.height - 78 - 34 - 35) / (CGFloat(rows) + 0.28)
+            let side = max(72, min(210, nights.count <= 30 ? min(wide, tall) : wide))
             VStack(spacing: 0) {
                 ScrollViewReader { reader in
                     ScrollView {
                         sheet(nights, columns: columns, rows: rows, side: side)
-                            .padding(.vertical, 22).frame(maxWidth: .infinity)
+                            .padding(.top, 9).padding(.bottom, 26).frame(maxWidth: .infinity)
                     }
                     .onAppear { if let last = nights.last { reader.scrollTo(last.day, anchor: .bottom) } }
                 }
+                .overlay(alignment: .top) { HangingRail() }
                 footer(nights)
             }
+            .padding(.top, 34)
         }
-        .padding(.top, 28)
+        .ignoresSafeArea()
         .background(wall)
         .frame(minWidth: 460, minHeight: 420)
     }
@@ -126,6 +187,7 @@ struct QuiltWall: View {
         .padding(side * 0.14)
         .background {
             RoundedRectangle(cornerRadius: 5).fill(Thread.muslin)
+                .overlay(Image(decorative: Cotton.weave, scale: 2).resizable(resizingMode: .tile).opacity(0.55).clipShape(RoundedRectangle(cornerRadius: 5)))
                 .overlay(RoundedRectangle(cornerRadius: 3).inset(by: side * 0.045).stroke(style: StrokeStyle(lineWidth: 1.3, lineCap: .round, dash: [6, 4])).foregroundStyle(Color(red: 0.66, green: 0.26, blue: 0.21).opacity(0.65)))
                 .shadow(color: .black.opacity(0.35), radius: 16, x: 3, y: 10)
         }
@@ -146,14 +208,14 @@ struct QuiltWall: View {
             .id(n.day)
     }
 
+    /// Squares still to come are only pencilled on the muslin.
     private func blank(next: Bool, _ side: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 2)
-            .stroke(style: StrokeStyle(lineWidth: 1.2, lineCap: .round, dash: [4, 4]))
-            .foregroundStyle(Thread.ink.opacity(next ? 0.55 : 0.16))
-            .overlay { if next { Text("tonight").font(Type.gill(max(12, side * 0.13))).foregroundStyle(Thread.ink.opacity(0.75)) } }
+        Rectangle()
+            .stroke(Thread.ink.opacity(next ? 0.42 : 0.13), lineWidth: 1)
+            .overlay { if next { Text(bedroom.tonightIsSewn ? "tomorrow" : "tonight").font(Type.gill(max(13, side * 0.13))).foregroundStyle(Thread.ink.opacity(0.8)) } }
             .frame(width: side - side * 0.07, height: side - side * 0.07)
             .accessibilityHidden(!next)
-            .accessibilityLabel("Tonight’s square goes here")
+            .accessibilityLabel(bedroom.tonightIsSewn ? "Tomorrow’s square goes here" : "Tonight’s square goes here")
     }
 
     private func footer(_ nights: [Night]) -> some View {
@@ -193,15 +255,33 @@ struct QuiltWall: View {
         let rows = (nights.count + columns - 1) / columns, gap = square * 0.07, edge = square * 0.2
         let w = CGFloat(columns) * (square + gap) - gap + 2 * edge, h = CGFloat(rows) * (square + gap) - gap + 2 * edge
         let k = min(1, 8000 / max(w, h))
-        let view = Canvas { c, size in
-            c.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Thread.muslin))
-            c.stroke(Path(CGRect(origin: .zero, size: size).insetBy(dx: edge * 0.42, dy: edge * 0.42)), with: .color(Color(red: 0.66, green: 0.26, blue: 0.21).opacity(0.7)), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [22, 16]))
+        let all = CGRect(x: 0, y: 0, width: w, height: h)
+        func draw(_ c: GraphicsContext) {
+            c.fill(Path(all), with: .color(Thread.muslin))
+            c.fill(Path(all), with: .tiledImage(Image(decorative: Cotton.weave, scale: 1)))
+            c.stroke(Path(all.insetBy(dx: edge * 0.42, dy: edge * 0.42)), with: .color(Color(red: 0.66, green: 0.26, blue: 0.21).opacity(0.7)), style: StrokeStyle(lineWidth: 5, lineCap: .round, dash: [22, 16]))
             for (i, n) in nights.enumerated() {
                 Square.draw(n, in: CGRect(x: edge + CGFloat(i % columns) * (square + gap), y: edge + CGFloat(i / columns) * (square + gap), width: square, height: square), c)
             }
-        }.frame(width: w, height: h)
-        guard let ctx = CGContext(data: nil, width: Int(w * k), height: Int(h * k), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
-        ImageRenderer(content: view).render { _, draw in ctx.scaleBy(x: k, y: k); draw(ctx) }
-        return ctx.makeImage().flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }
+        }
+        return Cotton.paint(CGSize(width: (w * k).rounded(), height: (h * k).rounded())) { c in var c = c; c.scaleBy(x: k, y: k); draw(c) }
+            .flatMap { NSBitmapImageRep(cgImage: $0).representation(using: .png, properties: [:]) }
+    }
+}
+
+/// The quilt hangs from this; a long one runs up behind it.
+private struct HangingRail: View {
+    var body: some View {
+        Capsule()
+            .fill(LinearGradient(colors: [Color(red: 0.80, green: 0.50, blue: 0.33), Color(red: 0.60, green: 0.32, blue: 0.20), Color(red: 0.42, green: 0.21, blue: 0.13)], startPoint: .top, endPoint: .bottom))
+            .frame(height: 15)
+            .overlay(alignment: .leading) { knob.offset(x: -9) }
+            .overlay(alignment: .trailing) { knob.offset(x: 9) }
+            .padding(.horizontal, 26)
+            .shadow(color: .black.opacity(0.40), radius: 5, x: 1, y: 4)
+            .accessibilityHidden(true)
+    }
+    private var knob: some View {
+        Circle().fill(RadialGradient(colors: [Color(red: 0.88, green: 0.60, blue: 0.42), Color(red: 0.52, green: 0.27, blue: 0.17)], center: UnitPoint(x: 0.35, y: 0.3), startRadius: 1, endRadius: 17)).frame(width: 25, height: 25)
     }
 }

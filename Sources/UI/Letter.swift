@@ -14,7 +14,7 @@ struct Letter: View {
             Text("These are your apps.\nThey’re not tired.")
                 .font(Type.gill(roomy ? 36 : 28, .semibold)).lineSpacing(-2)
                 .accessibilityAddTraits(.isHeader)
-            Text("Sit somebody small on your lap and tuck them in, one by one. Press a face, pull up the quilt, or bang any key. When they’re all asleep, turn off the\u{00A0}lamp.".spaced)
+            Text("Sit somebody small on your lap and tuck them in, one by one. Press a face, pull up the quilt or bang any key. Then turn off the\u{00A0}lamp.".spaced)
                 .font(Type.gill(roomy ? 18 : 16)).fixedSize(horizontal: false, vertical: true)
             Stitch().padding(.vertical, 2)
             row("Who’s helping?") {

@@ -257,7 +257,7 @@ static float4 pyjamas(ItemOut in, constant Room &u) {
     float w = .255 + .05 * smoothstep(-.4, .4, q.y); float d = rbox(q - float2(0, .14), float2(w, .54), .22);
     float2 ha = float2(-.41, .00 - .12 * wave), hb = float2(.41, .00 + .12 * wave);
     float2 A1 = bez(q, float2(-.15, -.20), float2(-.36, -.20), ha, .105, .088), A2 = bez(q, float2(.15, -.20), float2(.36, -.20), hb, .105, .088);
-    float arms = min(A1.x, A2.x); d = smin(d, arms, .008);
+    float arms = min(A1.x, A2.x); d = smin(d, arms, .014);
     float hands = min(length(q - ha - float2(-.012, .035)) - .075, length(q - hb - float2(.012, .035)) - .075);
     float gx = clamp(q.x / w, -1.0, 1.0); float3 n = normalize(float3(gx * gx * gx * 1.2, 0, 1));
     float st = smoothstep(-.035, .035, abs(fract(q.y * 6.2) - .5) - .25); float3 linen = lin(float3(.97, .945, .89));

@@ -5,14 +5,15 @@ enum Type {
 }
 
 extension String {
-    /// Gill Sans kerns a space almost away before W, T, Y and an opening quote; a hair space puts it back.
-    var spaced: String { [" W", " “W", " T", " Y", " V"].reduce(self) { $0.replacingOccurrences(of: $1, with: "\u{200A}" + $1) } }
+    /// Gill Sans kerns a space almost away before A, T, V, W, Y and an opening quote; a hair space puts it back.
+    var spaced: String { [" “", " A", " T", " V", " W", " Y"].reduce(self) { $0.replacingOccurrences(of: $1, with: "\u{200A}" + $1) } }
 }
 
 /// The words on the wall. Big for the child, small print for the grown-up.
 struct WallText: View {
     var page: Page
     var room: CGSize           // the patch of wall it may use
+    var tall: CGFloat          // its height on a page without a button, so headlines keep their size
     var bright: Bool           // light wallpaper behind the words
     var calm: Bool
 
@@ -48,7 +49,7 @@ struct WallText: View {
 
     /// Largest size at which this page still fits its patch of wall.
     private var fit: CGFloat {
-        var s = min(room.height * 0.27, room.width * 0.085, 88)
+        var s = min(tall * 0.27, room.width * 0.085, 88)
         func lines(_ t: String?, _ size: CGFloat, _ weight: NSFont.Weight) -> CGFloat {
             guard let t, !t.isEmpty else { return 0 }
             let f = NSFont(name: weight == .semibold ? "GillSans-SemiBold" : "GillSans", size: size) ?? .systemFont(ofSize: size, weight: weight)
@@ -80,14 +81,14 @@ struct Nursery: View {
     var body: some View {
         GeometryReader { geo in
             let layout = BedLayout(size: geo.size, count: bedroom.sleepers.count)
-            let button: CGFloat = bedroom.phase == .morning ? 50 : 0
+            let button: CGFloat = bedroom.phase == .morning ? 66 : 0
             let bright = bedroom.phase == .morning || (scheme == .light && bedroom.phase != .lightsOut)
             ZStack(alignment: .topLeading) {
                 Room(view: home.room)
                 if home.room.hasMetal {
                     if bedroom.prefs.seenLetter {
                         ZStack(alignment: .topLeading) {
-                            WallText(page: bedroom.page, room: CGSize(width: layout.text.width, height: layout.text.height - button), bright: bright, calm: reduceMotion)
+                            WallText(page: bedroom.page, room: CGSize(width: layout.text.width, height: layout.text.height - button), tall: layout.text.height, bright: bright, calm: reduceMotion)
                         }
                         .offset(x: layout.text.minX, y: layout.text.minY)
                         .animation(reduceMotion ? .easeOut(duration: 0.15) : .spring(response: 0.42, dampingFraction: 0.86), value: bedroom.page)
@@ -140,7 +141,7 @@ struct Nursery: View {
             }
             .buttonStyle(ClothButton())
             .fixedSize()
-            .offset(x: layout.text.minX, y: layout.text.maxY - 42)
+            .offset(x: layout.text.minX, y: layout.text.maxY - 58)
             .transition(.opacity)
         }
     }

@@ -60,3 +60,16 @@ Designer's look at 1600 px, the weakest details first:
 Checked and fine in round 2: Reduce Motion, two-finger swipe both ways, rapid clicking (real hidden state matched the bed),
 400 nights on the quilt (about 2.5 % CPU when open), 60 apps in four bunks, unpicking a square and undoing it, Little Hands from the letter and out again,
 the damaged quilt banner, the stay-up list in Settings, 342 random actions in 48 seconds with memory flat at about 290 MB and no crash.
+
+## Round 3
+
+Full evening and morning with five real apps, compared with the Mac's own hidden/shown state at each step: all matched.
+
+| # | Found | Fixed | Seen |
+|---|---|---|---|
+| 31 | "Wake Everybody" button ran into the left bedpost | Moved up, with room round it | yes |
+| 32 | Morning headline smaller than every other page | Keeps its size | round 4 |
+| 33 | Gill Sans swallowed the space in "Night night, Ada" and before opening quotes | Hair space before those letters | round 4 |
+| 34 | Two orphan words under the letter's instructions | Shorter instructions | round 4 |
+
+Waking and lamp-off animations checked frame by frame at a fifth and an eighth of the speed: no pops or crossings.

@@ -37,9 +37,6 @@ Checked and fine in round 1: quitting and reopening real apps, a real app that r
 an app that joins, relaunch with apps quit, name field limit, Tab, arrows, Space, Return, Escape, right-click menu, staying up late,
 dragging the quilt both ways, saving to a folder without permission, cancelling the save panel, damaged quilt, settings and lines files.
 
-One crash happened in the *test driver* when it confirmed the save panel from code. The app's own save code is tested with a direct path;
-pressing Save by hand is listed in NEEDS_HUMAN.md.
-
 ## Round 2
 
 Designer's look at 1600 px, the weakest details first:

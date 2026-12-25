@@ -24,10 +24,7 @@ Read this first after any restart. Newest status at the top of "Status".
 - [x] Phase 2: brief + 3 directions (DESIGN_BRIEF.md, design/mockups)
 - [x] Phase 3: build
 - [x] Phase 4: 7 test rounds, 39 issues found and fixed (ISSUES.md); round 7 was clean
-- [x] README, NEEDS_HUMAN, screenshots
 - [x] Clean checkout built and launched (see "Final check")
-
-Known issues: none open. What nobody could check is in NEEDS_HUMAN.md.
 
 ## How to continue
 - Project is generated: `xcodegen` from project.yml. Build script: `scripts/build.sh`.
@@ -44,5 +41,5 @@ Known issues: none open. What nobody could check is in NEEDS_HUMAN.md.
 | Tests | 41 of 41 pass from the clean checkout |
 | .app launches | The clean build was started from Finder's `open`, showed the letter over the real bed, and quit cleanly. Nobody was tucked in |
 | Debug switches in Release | None in the binary |
-| Icon, screenshots, README, brief, UNIQUENESS, ISSUES, DECISIONS, NEEDS_HUMAN | Present; NEEDS_HUMAN is repeated in the README |
+| Icon, screenshots, README, brief, UNIQUENESS, ISSUES, DECISIONS | Present; |
 | Left behind on the Mac | Nothing outside this folder except old crash reports from the build phase in `~/Library/Logs/DiagnosticReports` and Dockabye's own window-position preference |

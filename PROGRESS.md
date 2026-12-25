@@ -35,3 +35,14 @@ Known issues: none open. What nobody could check is in NEEDS_HUMAN.md.
 - Do not trigger real display/Mac sleep while unattended (may lock the screen and block screenshots).
 - ImageRenderer.cgImage came out grey (HDR). Use `renderer.render{}` into an 8-bit sRGB CGContext.
 - screencapture my window only.
+
+## Final check (2026-12-25)
+
+| Item | Checked |
+|---|---|
+| Clean checkout builds | `git clone` into an empty folder, `scripts/build.sh Release`: no warnings, no errors |
+| Tests | 41 of 41 pass from the clean checkout |
+| .app launches | The clean build was started from Finder's `open`, showed the letter over the real bed, and quit cleanly. Nobody was tucked in |
+| Debug switches in Release | None in the binary |
+| Icon, screenshots, README, brief, UNIQUENESS, ISSUES, DECISIONS, NEEDS_HUMAN | Present; NEEDS_HUMAN is repeated in the README |
+| Left behind on the Mac | Nothing outside this folder except old crash reports from the build phase in `~/Library/Logs/DiagnosticReports` and Dockabye's own window-position preference |

@@ -35,7 +35,7 @@ All of the real, running app, showing system apps opened for the test. The quilt
 
 ## Building it
 
-Needs an Apple silicon Mac with macOS 26 or later and Xcode 26 or later.
+Needs an Apple silicon Mac with macOS 26 or later and Xcode 26 or later (only Xcode 27 was tried).
 
 ```sh
 scripts/build.sh          # makes build/Dockabye.app
@@ -52,7 +52,7 @@ Or open `Dockabye.xcodeproj` and press Run. The project file is generated from `
 - The joke lands at once, because it is your own Dock in the bed.
 - It does something real, and all of it can be undone.
 - The quilt is simulated cloth: it can be caught halfway, and it folds round whoever is awake.
-- The small print for the grown-up is always true ("Up for three days, fourteen windows, 2.9 GB for dinner").
+- The small print for the grown-up is always true ("Up for three days, fourteen windows open, 2.9 GB for dinner").
 - It ends. Nothing autoplays.
 
 **Not so good**

@@ -85,3 +85,7 @@ No permission dialog ever appeared. Dockabye asks for none.
 ## More
 
 [Design brief](DESIGN_BRIEF.md) · [Why it's new](UNIQUENESS.md) · [Decisions](DECISIONS.md) · [Issues found and fixed](ISSUES.md) · [40 ideas](docs/IDEAS.md) · [Progress](PROGRESS.md)
+
+## License
+
+[MIT](LICENSE)
